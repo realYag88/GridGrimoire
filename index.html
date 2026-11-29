@@ -23,6 +23,7 @@
 --R:#d9442e;--B:#2f7fd8;--Y:#e4b322;--P:#8a50cf;--K:#2c2433;--W:#ece5d3;--N:#8d877c;--X:#5c1020}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+html{touch-action:manipulation}
 body{margin:0;background:radial-gradient(120% 80% at 50% 0%,#2a1f34 0%,var(--bg) 60%);color:var(--ink);font:15px/1.5 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,.tile:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -135,7 +136,7 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 .offer.banning{border-color:var(--blood);box-shadow:inset 0 0 0 1px var(--blood)}
 .offers{display:grid;gap:8px}
 .offer{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;text-align:left;background:#2b2236;border:1px solid var(--edge);border-radius:12px;padding:8px}
-.offer b{font-size:16px}.offer span{display:block;font-size:14px;color:var(--mute);line-height:1.45}
+.offer>div>b{font-size:16px}.offer>div>span{display:block;font-size:14px;color:var(--mute);line-height:1.45}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.row .chip{flex:1;min-height:44px}
 .deck{display:grid;gap:4px}
 .dk{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:8px;align-items:center;text-align:left;background:#2b2236;border:1px solid var(--edge);border-radius:8px;padding:6px 10px;min-height:40px;font-size:14px}
@@ -283,11 +284,11 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 .relic img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);image-rendering:pixelated;border-radius:5px}
 .rthumb{width:52px;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;border:1.5px solid #8a6d36}
 .rbig{display:block;width:96px;aspect-ratio:1;margin:0 auto 12px;image-rendering:pixelated;border-radius:10px;border:2px solid #8a6d36}
-.offer b{font-size:15px;line-height:1.3}.offer b small{font:400 12px/1 "Zen Kaku Gothic New",sans-serif;color:var(--mute);margin-left:6px;white-space:nowrap}
-.offer span{font-size:13px;line-height:1.42}
+.offer>div>b{font-size:15px;line-height:1.3}.offer>div>b small{font:400 12px/1 "Zen Kaku Gothic New",sans-serif;color:var(--mute);white-space:nowrap}
+.offer>div>span{font-size:13px;line-height:1.42}
 .offers.many .offer{grid-template-columns:44px minmax(0,1fr);padding:6px 8px}
 .offers.many .offer .tile,.offers.many .offer .thumb{width:44px}
-.offers.many .offer span{font-size:12.5px;line-height:1.38}
+.offers.many .offer>div>span{font-size:12.5px;line-height:1.38}
 .sheet>div{max-height:92%}
 .row.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
 .row.acts .chip{min-width:0;padding:6px 4px;font-size:13px;white-space:nowrap}
@@ -1512,7 +1513,7 @@ function showOffers() {
   if (fresh) ui.offers.forEach((id, k) => se('card_flip', 120 + k * 220));
   const n = ui.offers.map((id, k) => {
     const d = DEFS[id], rc = d.rar === 'ex' ? ' r-ex' : d.rar === 'r' ? ' r-r' : '';
-    return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)}<small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}</small></b><span>${effHTML(d)}</span></div></button>`;
+    return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)} <small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}</small></b><span>${effHTML(d)}</span></div></button>`;
   }).join('');
   const sub = ban ? 'BANする札を選んでください。BANした札は今後出なくなります。このターンはカードをもらえません'
     : `山札 ${st.deck.length}枚${rareMulOf(st) > 1 ? `・レアが出やすい（×${+rareMulOf(st).toFixed(2)}）` : ''}${st.rareNext > 0 ? '・回遊魚がレアを連れてきた' : ''}${st.exNext > 0 ? '・凶星が禁忌を呼んだ' : ''}`;
