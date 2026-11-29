@@ -1,6 +1,7 @@
 # グリッドグリモワール：template.html に engine.js と画像の一覧を入れて index.html を作る
 # 使い方: python build.py
 #   img/ にある png のファイル名（拡張子なし）が、絵のある札・悪魔・背景として扱われる
+import datetime
 import json
 import os
 
@@ -18,6 +19,9 @@ def main():
         raise SystemExit('template.html に /*__ENGINE__*/ か /*__ART__*/ がありません')
     html = html.replace('/*__ENGINE__*/', engine.rstrip() + '\n')
     html = html.replace('/*__ART__*/', json.dumps(art, ensure_ascii=False))
+    # 結果画面に出す更新日時（日本時間）
+    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    html = html.replace('/*__BUILD__*/', now.strftime('%Y-%m-%d %H:%M'))
     with open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
         f.write(html)
     print(f'index.html を書き出しました（絵 {len(art)} 枚）')

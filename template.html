@@ -144,6 +144,13 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 .dk em{font-style:normal;color:var(--mute);white-space:nowrap}
 .vol{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}.vol input{flex:1;accent-color:var(--gold)}
 .credit a{color:var(--g1)}.credit dd{line-height:1.8}
+.sheet>div:has(.ovr){max-height:96%;padding-top:12px}
+.ovr h2{font-size:22px}.ovr p.sub{margin:0 0 6px;font-size:13px}.ovr .kv{margin-top:4px;font-size:12.5px;gap:2px 10px}
+.ovr h3{margin:8px 0 3px;font:700 12px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--gold);letter-spacing:.05em}
+.ovr .top3{list-style:none;margin:0;padding:0;font-size:12.5px}.ovr .top3 li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid rgba(255,255,255,.06);padding:1px 0}.ovr .top3 b{font-weight:700}
+.ovr .odeck p,.ovr .orel{margin:0 0 2px;font-size:11.5px;line-height:1.45}.ovr .odeck i{font-style:normal;color:var(--mute);font-size:10.5px}
+.ovr em{font-style:normal;font-weight:700;margin-right:6px}.c-R{color:#ff7a5c}.c-B{color:#6ab8ff}.c-Y{color:#ffd36a}.c-P{color:#c78bff}.c-K{color:#9fe0a8}.c-W{color:#f2ead8}.c-N{color:#bdb3a6}.c-X{color:#ff5b5b}
+.ovr .ver{margin:6px 0 0;font-size:10px;color:var(--mute);text-align:right}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin-top:10px}.kv dt{color:var(--mute)}.kv dd{margin:0}
 .tile.gone{opacity:.22;filter:grayscale(1);transition:opacity .3s,filter .3s}
 .tile.gone .v,.tile.reborn .v{opacity:0}
@@ -802,10 +809,48 @@ function summonTurn() {
 function showBaph() {
   openSheet(`<h2>バフォメットが生まれた</h2><p class="sub">十字架の数が${st.sin}に達しました</p><p>破壊されたヤギが、バフォメットとして山札に戻りました。これ以降に破壊されたヤギもバフォメットになります。攻撃力は2の（十字架の数−2）乗です。</p><div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
+// ゲームオーバー：1枚のスクショで結果がわかるまとめ
+const BUILD = '/*__BUILD__*/';
+const RUNS_KEY = 'caprame-gridgrimoire-runs';
+function recordRun() { // 到達した悪魔の番号を記録（最高と直近10回）
+  let r = { best: 0, last: [] };
+  try { r = Object.assign(r, JSON.parse(localStorage.getItem(RUNS_KEY) || '{}')); } catch (e) {}
+  if (!st.recorded) {
+    const n = st.stage + 1; r.best = Math.max(r.best || 0, n); r.last = (r.last || []).concat(n).slice(-10); st.recorded = true;
+    try { localStorage.setItem(RUNS_KEY, JSON.stringify(r)); } catch (e) {}
+  }
+  return r;
+}
+const num = n => Math.round(n).toLocaleString('ja-JP');
 function showOver() {
   se('game_over');
-  openSheet(`<h2>ゲームオーバー</h2><p class="sub">${esc(st.demon.name)}のHPが${st.demon.hp}残りました</p>
-  <dl class="kv"><dt>倒した悪魔</dt><dd>${st.stage}体</dd><dt>総ダメージ</dt><dd>${st.totalDamage}</dd><dt>山札</dt><dd>${st.deck.length}枚</dd><dt>レリック</dt><dd>${st.relics.length}個</dd></dl>
+  const r = recordRun(), avg = r.last.length ? (r.last.reduce((a, b) => a + b, 0) / r.last.length).toFixed(1) : '-';
+  const top = Object.entries(st.dmgBy || {}).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([id, v], k) => `<li><b>${k + 1}. ${esc(DEFS[id].name)}</b><span>${num(v)}</span></li>`).join('');
+  // 山札：色ごとに「名前×枚数（攻撃力）」
+  const groups = {};
+  for (const c of st.deck) {
+    const id = c.def === 'y_cond' && c.orig ? c.orig : c.def, col = colorOf(c);
+    const g = groups[col] = groups[col] || {}; (g[id] = g[id] || []).push(DEFS[id].atk + (c.perm || 0));
+  }
+  const deck = ['R', 'B', 'Y', 'P', 'K', 'W', 'N', 'X'].filter(col => groups[col]).map(col => {
+    const items = Object.entries(groups[col]).map(([id, a]) => {
+      a.sort((x, y) => y - x);
+      const vals = a.slice(0, 4).map(num).join('・') + (a.length > 4 ? '…' : '');
+      return `${esc(DEFS[id].name)}${a.length > 1 ? '×' + a.length : ''}<i>(${vals})</i>`;
+    }).join('、');
+    return `<p><em class="c-${col}">${COLOR[col].n}</em>${items}</p>`;
+  }).join('');
+  const relics = st.relics.map(id => { const x = RELICS.find(y => y.id === id); return esc(x.name) + (id === 'cross' ? `(${st.sin})` : ''); }).join('、') || 'なし';
+  const best = st.best || { dmg: 0, stage: 1 };
+  openSheet(`<div class="ovr"><h2>ゲームオーバー</h2>
+  <p class="sub">${st.stage + 1}体目 ${esc(st.demon.name)}　残りHP ${num(st.demon.hp)} / ${num(st.demon.maxHp)}</p>
+  <dl class="kv"><dt>倒した悪魔</dt><dd>${st.stage}体（最高 ${r.best}体目・直近${r.last.length}回の平均 ${avg}体目）</dd>
+  <dt>総ダメージ</dt><dd>${num(st.totalDamage)}</dd><dt>1ターン最高</dt><dd>${num(best.dmg)}（${best.stage}体目）</dd></dl>
+  <h3>ダメージ上位</h3><ol class="top3">${top || '<li>なし</li>'}</ol>
+  <h3>山札 ${st.deck.length}枚</h3><div class="odeck">${deck || '<p>なし</p>'}</div>
+  <h3>レリック ${st.relics.length}個</h3><p class="orel">${relics}</p>
+  <p class="ver">v${GAME_VERSION}・${BUILD}</p></div>
   <div class="row"><button class="chip" data-act="close">盤面を見る</button><button class="chip" data-act="restart">もう一度</button></div>`);
 }
 function afterPick() {

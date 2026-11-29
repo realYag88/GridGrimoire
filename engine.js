@@ -105,7 +105,7 @@ const DEFS = {
   k15: { name: '藁人形', color: 'K', rar: 'c', atk: 2, text: '隣の呪いの札を1枚吸い取って破壊し、自分の攻撃力が永続+3' },
   k16: { name: '怨霊', color: 'K', rar: 'c', atk: 2, text: '盤面の呪いの札1枚につき+4' },
   k18: { name: '呪詛返しの鏡', color: 'K', rar: 'r', atk: 1, text: '盤面の呪いの札をすべて破壊し、1枚につき悪魔の最大HPの3%を加算する。自壊' },
-  k19: { name: '祟り神', color: 'K', rar: 'ex', atk: 10, text: '盤面に呪いの札が5枚以上あるターンは、攻撃力が永続×2' },
+  k19: { name: '祟り神', color: 'K', rar: 'ex', atk: 10, text: '盤面に呪いの札が5枚以上あるターンは、攻撃力が永続×1.3' },
   k21: { name: '墓守の犬', color: 'K', rar: 'c', atk: 3, text: '隣の冥府の札が破壊されるとき、1度だけ代わりに自分が破壊される' },
   k8: { name: '屍の王', color: 'K', rar: 'ex', atk: 1, text: 'このターン盤面で破壊された札1枚につき、攻撃力×3' },
 
@@ -234,7 +234,7 @@ function newGame(seed) {
   const rng = makeRng(seed);
   const bases = ['r0', 'b0', 'y0', 'p0', 'k0', 'w0'];
   const deck = []; for (let i = 0; i < 5; i++) deck.push(inst(pick(rng, bases)));
-  const st = { rng, deck, items: { remove: 0, reroll: 0, holy: 0 }, relics: [], grave: [], destroyed: 0, sin: 0, baphBorn: false, stage: 0, turn: 0, stageTurn: 0, totalDamage: 0, demon: demonFor(0), over: false };
+  const st = { rng, deck, items: { remove: 0, reroll: 0, holy: 0 }, relics: [], grave: [], destroyed: 0, sin: 0, baphBorn: false, stage: 0, turn: 0, stageTurn: 0, totalDamage: 0, dmgBy: {}, best: { dmg: 0, stage: 1 }, demon: demonFor(0), over: false };
   return st;
 }
 const has = (st, id) => st.relics.includes(id);
@@ -617,7 +617,7 @@ function playTurn(st) {
     if (b.c.def === 'k8' && deadNow) b.mul *= 3 ** deadNow;
     if (b.c.def === 'k16') b.add += 4 * curses;
     if (b.c.def === 'b20') b.add += 2 * school;
-    if (b.c.def === 'k19' && curses >= 5 && !b.token) { const a = DEFS.k19.atk; b.c.perm = (a + b.c.perm) * 2 - a; b.tags.push('永続×2'); log.push(`祟り神が荒ぶった（攻撃力${a + b.c.perm}）`); }
+    if (b.c.def === 'k19' && curses >= 5 && !b.token) { const a = DEFS.k19.atk; b.c.perm = Math.round((a + b.c.perm) * 1.3) - a; b.tags.push('永続×1.3'); log.push(`祟り神が荒ぶった（攻撃力${a + b.c.perm}）`); }
     if (b.c.def === 'w11') b.add += 5 * guarded;
     if (b.c.def === 'w14' && kinds >= 5) board.forEach((o, j) => { if (live(j) && o.c.def !== 'x1') { o.add += 5; o.tags.push('妖精の輪+5'); } });
   }
@@ -683,6 +683,10 @@ function playTurn(st) {
     board[i].val = Math.max(0, ...neighbors(i).filter(j => live(j) && board[j].c.def !== 'w3').map(j => board[j].val));
   }
   const total = board.reduce((s, b, i) => s + (live(i) ? b.val : 0), 0);
+  // 結果画面用：札ごとの与ダメージの累計と、1ターンの最高ダメージ
+  st.dmgBy = st.dmgBy || {};
+  for (let i = 0; i < CELLS; i++) if (live(i) && board[i].val > 0) { const k = board[i].c.def; st.dmgBy[k] = (st.dmgBy[k] || 0) + board[i].val; }
+  if (!st.best || total > st.best.dmg) st.best = { dmg: total, stage: st.stage + 1 };
 
   // E: 後処理
   st.seers = board.reduce((n, b, i) => n + (live(i) ? countIn(b, 'p3') : 0), 0); // 占い師：このターンのカード選択でレアが出やすい
