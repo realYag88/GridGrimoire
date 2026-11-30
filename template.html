@@ -74,7 +74,7 @@ button:focus-visible,.tile:focus-visible{outline:2px solid var(--gold);outline-o
 .tile .v{position:absolute!important;right:4px;top:3px;font:400 18px/1 "Zen Antique",serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6);color:#fff}
 .tile.light .v{color:#2b2318;text-shadow:none}
 .tile .st{position:absolute!important;left:3px;bottom:3px;font:13px/1 system-ui,sans-serif;letter-spacing:-1px;text-shadow:0 0 1px #000,0 0 1px #000,0 1px 2px #000}
-.tile .st.c{color:#e4e6ee}.tile .st.r{color:#ffd34d}.tile .st.ex{color:#ff5470}
+.tile .st.c{color:#e4e6ee}.tile .st.r{color:#ffd34d}.tile .st.ex{color:#ff5470}.tile .st.nm{color:#ffcf5a;font-weight:900}
 .tile.com{border-color:#c9ccd8;box-shadow:inset 0 0 0 1px rgba(201,204,216,.6),inset 0 -10px 18px rgba(0,0,0,.18)}
 .tile.rare{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),inset 0 -10px 18px rgba(0,0,0,.18)}
 .tile.ruin{border-style:dashed;border-color:rgba(255,255,255,.6)}
@@ -194,6 +194,10 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 .tile .fr::after{content:"";position:absolute;inset:2px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55)}
 .tile.com{--fr:linear-gradient(160deg,#f4c79a 0%,#b8743d 40%,#5e3518 70%,#d99a62 100%);box-shadow:0 2px 0 rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.35)}
 .tile.rare{--fr:linear-gradient(160deg,#fff4c2 0%,#e2b246 30%,#7a5216 58%,#f1cf6e 82%,#fff4c2 100%);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 8px rgba(232,196,106,.35)}
+.tile.nm{--fr:linear-gradient(160deg,#ffe9a8 0%,#c9302c 28%,#2a0b0b 52%,#d4a63a 76%,#ffe9a8 100%);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(220,60,40,.55)}
+.tile.nm .fr{padding:2.5px}
+.tile.potc .skb{box-shadow:0 0 0 1px #ffcf5a,0 0 8px rgba(255,190,80,.55);background:linear-gradient(180deg,rgba(60,36,8,.88),rgba(24,12,2,.94))}
+.tile.potc .skb .pp b.on{background:radial-gradient(circle at 35% 30%,#fff3cf,#ffb23a 55%,#b4560a);box-shadow:0 0 5px #ffb84a}
 .tile.ex{border:0;--fr:linear-gradient(120deg,#ff5d6c,#ffd36a,#7dffb0,#6ab8ff,#c78bff,#ff5d6c,#ffd36a);box-shadow:0 0 10px rgba(255,120,160,.55),0 2px 0 rgba(0,0,0,.45)}
 .tile.ex .fr{background-size:300% 300%;animation:rainbow 3s linear infinite;padding:2.5px}
 @keyframes rainbow{to{background-position:300% 0}}
@@ -258,6 +262,8 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 @keyframes backOff{0%,40%{opacity:1}100%{opacity:0;visibility:hidden}}
 .offer.reveal::before{content:"";position:absolute;inset:-40%;z-index:4;pointer-events:none;background:radial-gradient(circle,var(--burst,rgba(255,255,255,.0)) 0%,transparent 55%);opacity:0;animation:burst .8s ease-out both;animation-delay:calc(var(--od) + .25s)}
 .offer.r-r{--burst:rgba(255,215,110,.65)}.offer.r-ex{--burst:rgba(255,140,210,.85)}
+.offer.r-nm{box-shadow:0 0 0 1.5px #e0a53a,0 0 18px rgba(220,70,40,.6);--burst:rgba(255,120,60,.85)}
+.offer.r-nm .exl{position:absolute;left:12px;bottom:10px;font:700 9px/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:0;color:#fff;background:linear-gradient(90deg,#8a1c1c,#d4a63a);padding:3px 4px;border-radius:3px}
 @keyframes burst{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
 .offer.r-ex .exl{position:absolute;right:8px;top:6px;font:700 11px/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.2em;color:#fff;background:linear-gradient(90deg,#ff5d6c,#ffd36a,#6ab8ff,#c78bff);padding:3px 6px;border-radius:4px}
 /* 全画面の演出（悪魔の登場・討伐） */
@@ -427,7 +433,7 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const RAR = { base: '効果なし', c: 'コモン', r: 'レア', ruin: '遺跡', evo: '変化先', tok: '一時', x: 'お邪魔', ex: '禁忌' };
+const RAR = { base: '効果なし', c: 'コモン', r: 'レア', ruin: '遺跡', evo: '変化先', tok: '一時', x: 'お邪魔', ex: '禁忌', nm: 'ネームド（将）', pot: '盤面に残る' };
 // 桁数に合わせて数字を小さくする（色アイコンと重ならないように）
 function vCls(n) { const L = String(n).length; return L >= 7 ? 'l7' : L === 6 ? 'l6' : L === 5 ? 'l5' : L === 4 ? 'long' : ''; }
 // 青の束の帯：合体できる束は5つの目盛りで進み具合を、そうでない束は枚数だけを見せる
@@ -456,7 +462,7 @@ let st, ui;
 function fresh() { st = newGame(); ui = { phase: 'ready', res: null, offers: [], relicOffers: [], killed: false }; }
 function tileHTML(c, b, extra, delay) {
   const d = DEFS[c.def], col = colorOf(c);
-  const cls = ['tile', ART.has(c.def) ? 'has-art' : '', LIGHT[col] && !ART.has(c.def) ? 'light' : '', d.rar === 'c' ? 'com' : '', d.rar === 'r' ? 'rare' : '', d.rar === 'ruin' ? 'ruin' : '', d.rar === 'ex' ? 'ex' : '', d.rar === 'evo' ? 'evo' : '', d.rar === 'x' ? 'xk' : '', d.sd ? 'sd' : '', extra || ''];
+  const cls = ['tile', ART.has(c.def) ? 'has-art' : '', LIGHT[col] && !ART.has(c.def) ? 'light' : '', d.rar === 'c' ? 'com' : '', d.rar === 'r' ? 'rare' : '', d.rar === 'ruin' ? 'ruin' : '', d.rar === 'ex' ? 'ex' : '', d.rar === 'nm' ? 'nm' : '', d.rar === 'pot' ? 'potc' : '', d.rar === 'evo' ? 'evo' : '', d.rar === 'x' ? 'xk' : '', d.sd ? 'sd' : '', extra || ''];
   let val = '';
   if (b) {
     if (b.token) cls.push('tok');
@@ -474,10 +480,11 @@ function tileHTML(c, b, extra, delay) {
   const ic = LIGHT[col] ? '#3a2a10' : '#fff';
   const badge = dual ? `<span class="g dual" style="--c2:var(--Y);--ic:#fff">${iconSvg(col)}</span>` : `<span class="g" style="--ic:${ic}">${iconSvg(col)}</span>`;
   const P = PRED[c.def];
-  const sk = b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
+  const pips = (n, on) => `<span class="skb"><span class="pp">${Array.from({ length: n }, (_, k) => `<b class="${k < on ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`;
+  const sk = c.press ? pips(5, Math.min(5, c.press.length)) : b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
   return `<div class="${cls.join(' ')}" aria-label="${esc(d.name)}" style="--c:var(--${col});--t:${t}${delay != null ? ';--d:' + delay + 'ms' : ''}">${face}<i class="fr"></i>${badge}${val}${sk}${STARS[d.rar] ? `<span class="st ${d.rar}">${STARS[d.rar]}</span>` : ''}</div>`;
 }
-const STARS = { c: '★', r: '★★', ex: '★★★' };
+const STARS = { c: '★', r: '★★', ex: '★★★', nm: '将' };
 const ART = new Set(/*__ART__*/);
 const artTag = (id, cls) => ART.has(id) ? `<img class="${cls}" src="img/${id}.png" alt="">` : '';
 const relicArt = (id, cls) => artTag('relic_' + id, cls); // レリックのアイコン（img/relic_<id>.png）
@@ -582,7 +589,7 @@ function setFace(i, card, token) {
   t.innerHTML = tileHTML(card, null, token ? 'tok' : '').replace('<div class', slotAttr(i));
   const n = t.firstElementChild;
   if (el.dataset.i) for (const c of ['dead', 'gone', 'src', 'stacked']) if (el.classList.contains(c)) n.classList.add(c);
-  const osk = el.querySelector('.skb'); if (osk) n.appendChild(osk.cloneNode(true));
+  const osk = el.querySelector('.skb'); if (osk && !n.querySelector('.skb')) n.appendChild(osk.cloneNode(true));
   el.replaceWith(n); return n;
 }
 // 出来事1件を「開始」と「中間（見た目の切り替え）」の2つの動作に分ける
@@ -704,6 +711,7 @@ function playAnim(res, prevHp, done) {
     $('board').querySelectorAll('.src,.pop').forEach(s => s.classList.remove('src', 'pop'));
     // 束の枚数を最終の状態にそろえる（合体で減った分など）
     res.board.forEach((b, i) => { const el = slot(i); if (!b || !el || !el.dataset.i) return; const n = b.stack ? b.stack.length : 1;
+      if (b.pot) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.press.length) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); if (b.released) el.classList.add('gone'); return; }
       el.querySelector('.skb')?.remove(); el.classList.toggle('stacked', n > 1);
       if (n > 1) el.insertAdjacentHTML('beforeend', stackBand(b.stack)); });
     anim = null; $('go').disabled = false; done();
@@ -719,8 +727,8 @@ function showOffers() {
   const BACK = `<span class="back"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.3 7.2L21.5 12l-7.2 2.3L12 22.5l-2.3-8.2L2.5 12l7.2-3.3z"/></svg></span>`;
   if (fresh) ui.offers.forEach((id, k) => se('card_flip', 120 + k * 220));
   const n = ui.offers.map((id, k) => {
-    const d = DEFS[id], rc = d.rar === 'ex' ? ' r-ex' : d.rar === 'r' ? ' r-r' : '';
-    return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)} <small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}</small></b><span>${effHTML(d)}</span></div></button>`;
+    const d = DEFS[id], rc = d.rar === 'ex' ? ' r-ex' : d.rar === 'nm' ? ' r-nm' : d.rar === 'r' ? ' r-r' : '';
+    return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : d.rar === 'nm' ? '<span class="exl">ネームド</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)} <small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}</small></b><span>${effHTML(d)}</span></div></button>`;
   }).join('');
   const sub = ban ? 'BANする札を選んでください。BANした札は今後出なくなります。このターンはカードをもらえません'
     : `山札 ${st.deck.length}枚${rareMulOf(st) > 1 ? `・レアが出やすい（×${+rareMulOf(st).toFixed(2)}）` : ''}${st.rareNext > 0 ? '・回遊魚がレアを連れてきた' : ''}${st.exNext > 0 ? '・凶星が禁忌を呼んだ' : ''}`;
@@ -759,7 +767,9 @@ function showRules() {
   openSheet(`<h2>ルール</h2><div class="rules">
   <p>1. 召喚すると、カードが山札から4×5の盤面にランダムに並び、攻撃力の合計が悪魔へのダメージになる。（山札が21枚以上なら、20枚がランダムに選ばれる。）</p>
   <p>2. 悪魔ごとに5ターン以内にHPを削り切れなければゲームオーバー。悪魔を倒すとレリック（永続効果を持つアイテム）を1つ獲得できる。</p>
-  <p>3. 毎ターン終了時、ランダムに選ばれる3枚から1枚を山札に加えられる。BANボタンから悪魔ごとに1回、カードをそれ以降出現しないようにできる。</p></div>
+  <p>3. 毎ターン終了時、ランダムに選ばれる3枚から1枚を山札に加えられる。BANボタンから悪魔ごとに1回、カードをそれ以降出現しないようにできる。</p>
+  <p>4. ネームド（将）は各陣営の切り札。山札に1枚あるあいだは、ほかのネームドは選択肢に出ない。</p>
+  <p>5. 機械の札が出ると、攻撃力を記録した圧力が蒸気釜に積まれる。蒸気釜はターンをまたいで盤面に残り、圧力5つで放出して記録の合計×5のダメージになる。</p></div>
   <div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 

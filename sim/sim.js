@@ -6,7 +6,7 @@ const N = +(process.argv[3] || 1000);
 const E = require(file);
 if (E.setMul && process.argv[4]) E.setMul(+process.argv[4], +(process.argv[5] || 3));
 const { DEFS, newGame, playTurn, nextDemon, addCard, offerCards, offerRelics, endPick, colorOf } = E;
-const RW = { ex: 4, r: 3, c: 2, ruin: 1.5 };
+const RW = { ex: 4, nm: 4, r: 3, c: 2, ruin: 1.5 };
 
 // type: 色1文字（その色を集める）/ 'P-alc'（紫の錬金結社寄り）/ 'any'（強そうな札）
 function bot(type, seed) {

@@ -74,7 +74,7 @@ button:focus-visible,.tile:focus-visible{outline:2px solid var(--gold);outline-o
 .tile .v{position:absolute!important;right:4px;top:3px;font:400 18px/1 "Zen Antique",serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(0,0,0,.6);color:#fff}
 .tile.light .v{color:#2b2318;text-shadow:none}
 .tile .st{position:absolute!important;left:3px;bottom:3px;font:13px/1 system-ui,sans-serif;letter-spacing:-1px;text-shadow:0 0 1px #000,0 0 1px #000,0 1px 2px #000}
-.tile .st.c{color:#e4e6ee}.tile .st.r{color:#ffd34d}.tile .st.ex{color:#ff5470}
+.tile .st.c{color:#e4e6ee}.tile .st.r{color:#ffd34d}.tile .st.ex{color:#ff5470}.tile .st.nm{color:#ffcf5a;font-weight:900}
 .tile.com{border-color:#c9ccd8;box-shadow:inset 0 0 0 1px rgba(201,204,216,.6),inset 0 -10px 18px rgba(0,0,0,.18)}
 .tile.rare{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),inset 0 -10px 18px rgba(0,0,0,.18)}
 .tile.ruin{border-style:dashed;border-color:rgba(255,255,255,.6)}
@@ -194,6 +194,10 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 .tile .fr::after{content:"";position:absolute;inset:2px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55)}
 .tile.com{--fr:linear-gradient(160deg,#f4c79a 0%,#b8743d 40%,#5e3518 70%,#d99a62 100%);box-shadow:0 2px 0 rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.35)}
 .tile.rare{--fr:linear-gradient(160deg,#fff4c2 0%,#e2b246 30%,#7a5216 58%,#f1cf6e 82%,#fff4c2 100%);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 8px rgba(232,196,106,.35)}
+.tile.nm{--fr:linear-gradient(160deg,#ffe9a8 0%,#c9302c 28%,#2a0b0b 52%,#d4a63a 76%,#ffe9a8 100%);box-shadow:0 2px 0 rgba(0,0,0,.45),0 0 10px rgba(220,60,40,.55)}
+.tile.nm .fr{padding:2.5px}
+.tile.potc .skb{box-shadow:0 0 0 1px #ffcf5a,0 0 8px rgba(255,190,80,.55);background:linear-gradient(180deg,rgba(60,36,8,.88),rgba(24,12,2,.94))}
+.tile.potc .skb .pp b.on{background:radial-gradient(circle at 35% 30%,#fff3cf,#ffb23a 55%,#b4560a);box-shadow:0 0 5px #ffb84a}
 .tile.ex{border:0;--fr:linear-gradient(120deg,#ff5d6c,#ffd36a,#7dffb0,#6ab8ff,#c78bff,#ff5d6c,#ffd36a);box-shadow:0 0 10px rgba(255,120,160,.55),0 2px 0 rgba(0,0,0,.45)}
 .tile.ex .fr{background-size:300% 300%;animation:rainbow 3s linear infinite;padding:2.5px}
 @keyframes rainbow{to{background-position:300% 0}}
@@ -258,6 +262,8 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 @keyframes backOff{0%,40%{opacity:1}100%{opacity:0;visibility:hidden}}
 .offer.reveal::before{content:"";position:absolute;inset:-40%;z-index:4;pointer-events:none;background:radial-gradient(circle,var(--burst,rgba(255,255,255,.0)) 0%,transparent 55%);opacity:0;animation:burst .8s ease-out both;animation-delay:calc(var(--od) + .25s)}
 .offer.r-r{--burst:rgba(255,215,110,.65)}.offer.r-ex{--burst:rgba(255,140,210,.85)}
+.offer.r-nm{box-shadow:0 0 0 1.5px #e0a53a,0 0 18px rgba(220,70,40,.6);--burst:rgba(255,120,60,.85)}
+.offer.r-nm .exl{position:absolute;left:12px;bottom:10px;font:700 9px/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:0;color:#fff;background:linear-gradient(90deg,#8a1c1c,#d4a63a);padding:3px 4px;border-radius:3px}
 @keyframes burst{0%{opacity:0;transform:scale(.3)}30%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
 .offer.r-ex .exl{position:absolute;right:8px;top:6px;font:700 11px/1 "Zen Kaku Gothic New",sans-serif;letter-spacing:.2em;color:#fff;background:linear-gradient(90deg,#ff5d6c,#ffd36a,#6ab8ff,#c78bff);padding:3px 6px;border-radius:4px}
 /* 全画面の演出（悪魔の登場・討伐） */
@@ -429,7 +435,7 @@ const COLOR = {
   P: { n: '紫', g: '魔' }, K: { n: '黒', g: '死' }, W: { n: '白', g: '聖' },
   N: { n: '無色', g: '探' }, X: { n: 'お邪魔', g: '呪' }
 };
-// rar: base=効果なし c=コモン r=レア ruin=遺跡 evo=変化先 tok=一時 x=お邪魔
+// rar: base=効果なし c=コモン r=レア ruin=遺跡 evo=変化先 tok=一時 x=お邪魔 ex=禁忌 nm=ネームド（将） pot=蒸気釜
 const DEFS = {
   r0: { name: '炎トカゲ', color: 'R', rar: 'base', atk: 5, text: '効果なし' },
   r_ruin: { name: '火山の祭壇', color: 'R', rar: 'ruin', atk: 2, text: '出るたびに赤のコモンを1枚山札に加える' },
@@ -444,9 +450,12 @@ const DEFS = {
   r6: { name: '隕石', color: 'R', rar: 'r', atk: 25, text: '盤面の1枚を破壊する（お邪魔・弱い札を優先）。自壊' },
   r11: { name: '炎の騎兵', color: 'R', rar: 'c', atk: 3, text: '出るたびに、隣の赤の攻撃力を永続+2' },
   r13: { name: '灰の卵', color: 'R', rar: 'c', atk: 1, text: '破壊されると不死鳥に変化する' },
+  r10: { name: '炎帝イグナス', color: 'R', rar: 'nm', atk: 5, text: '盤面の赤1枚につき+3。盤面に赤が8枚以上なら攻撃力×2。炎帝軍の将', ver: 2 },
+  r12: { name: '灰竜ヴァルカン', color: 'R', rar: 'nm', atk: 6, text: '隣の札を1枚燃やして破壊（赤以外・弱い札を優先）。破壊されると、このターン燃えた札の攻撃力の合計を永続で得て山札に戻る。灰燼竜団の将', ver: 2 },
   r7: { name: '蒼炎の騎士', color: 'R', rar: 'ex', atk: 1, text: '隣に赤が2枚以上いれば攻撃力が永続×1.5。1枚以下だと1に戻る' },
 
-  b0: { name: 'タイニーフィッシュ', color: 'B', rar: 'base', prey: true, atk: 5, text: '獲物' },
+  b29: { name: '小エビ', color: 'B', rar: 'base', prey: true, atk: 5, text: '獲物', ver: 2 },
+  b0: { name: 'タイニーフィッシュ', color: 'B', rar: 'c', prey: true, atk: 2, text: '獲物。盤面に3回出ても食べられなかったら、小魚に育つ（永続の攻撃力は引き継ぐ）', ver: 2 },
   b_ruin: { name: '沈んだ神殿', color: 'B', rar: 'ruin', atk: 2, text: '出るたびに青のコモンを1枚山札に加える' },
   b20: { name: '小魚の群れ', color: 'B', rar: 'c', prey: true, atk: 2, text: '獲物。盤面の小魚の群れ1枚につき+2' },
   b21: { name: '小魚', color: 'B', rar: 'c', kw: ['捕食'], atk: 3, text: '隣の獲物を1匹食べる。2匹食べると大魚に変化する' },
@@ -479,6 +488,15 @@ const DEFS = {
 
   y_cond: { name: '伝導体', color: 'Y', rar: 'base', noPool: true, atk: 0, text: '放電中の黄。攻撃力0で連鎖をつなぐだけ。盤面に2回出ると元の札に戻る' },
   y6: { name: '避雷針', color: 'Y', rar: 'c', atk: 3, text: '隣の呪いの札を吸い取って消し、1枚につき自分のいる連鎖の黄すべての攻撃力を永続+1。隣の放電中の札をすぐ元に戻す' },
+  y7: { name: '雷王ヴォルグ', color: 'Y', rar: 'nm', atk: 5, text: '自分のいる連鎖の倍率を2段階上げる。自分は過負荷にならない。雷鳴軍の将', ver: 2 },
+  y10: { name: '機関長ギアハルト', color: 'Y', rar: 'nm', atk: 5, text: '出るたびに、盤面の蒸気釜すべての圧力+1。このターンの放出は×2。蒸機工房の将', ver: 2 },
+  y11: { name: '蒸気機関', color: 'Y', rar: 'c', kw: ['機械'], atk: 4, text: '積む圧力に記録する攻撃力が2倍', ver: 2 },
+  y12: { name: '歯車職人', color: 'Y', rar: 'c', atk: 2, text: '空白マスに歯車を2枚置く（蒸気釜の隣を優先）', ver: 2 },
+  y_gear: { name: '歯車', color: 'Y', rar: 'tok', atk: 1, text: '蒸気釜の隣にあると、その釜の圧力+1', ver: 2 },
+  y13: { name: '蒸気戦車', color: 'Y', rar: 'r', kw: ['機械'], atk: 60, text: '盤面の蒸気釜の圧力が3未満のターンは攻撃力0', ver: 2 },
+  y14: { name: '発電機', color: 'Y', rar: 'c', atk: 2, text: '盤面の伝導体1枚につき、一番近い蒸気釜の圧力+1（雷鳴軍とのつなぎ）', ver: 2 },
+  y15: { name: '飛行船', color: 'Y', rar: 'r', kw: ['機械'], atk: 5, text: '同じ行にある蒸気釜の圧力+1', ver: 2 },
+  y_pot: { name: '蒸気釜', color: 'Y', rar: 'pot', noPool: true, atk: 0, text: '機械が出ると、その攻撃力を記録した圧力が1つ積まれる（機械の隣の釜、なければ新しい釜）。ターンをまたいで盤面に残り、破壊されない。圧力5つで放出し、記録の合計×5を加算して消える。盤面に2つまで', ver: 2 },
   y5: { name: '雷神', color: 'Y', rar: 'ex', atk: 1, text: '自分のいる連鎖の黄の枚数をnとして、攻撃力が2のn乗（連鎖倍率は別に掛かる）' },
 
   p0: { name: '魔法キノコ', color: 'P', rar: 'base', atk: 5, text: '効果なし' },
@@ -504,6 +522,8 @@ const DEFS = {
   p8: { name: '賢者の石', color: 'P', rar: 'ex', atk: 2, text: '出るたびに攻撃力が永続×2。30%で自壊する。自壊・破壊されると、ひび割れた賢者の石に変化する（攻撃力は引き継ぐ）' },
   p8b: { name: 'ひび割れた賢者の石', color: 'P', rar: 'ex', noPool: true, atk: 5, text: '出るたびに攻撃力が永続×3。25%で自壊する。自壊・破壊されると、超越者に変化する（攻撃力は引き継ぐ）' },
   p8c: { name: '超越者', color: 'P', rar: 'ex', noPool: true, atk: 10, text: '錬金結社アルケミスの切り札。出るたびに、盤面の錬金結社アルケミスの札すべて（自分を含む）の攻撃力を永続×1.5。10%で自壊する' },
+  p15: { name: '至高の錬金術師ヘルメス', color: 'P', rar: 'nm', atk: 4, text: 'このターン盤面で起きた変化1回につき+5。錬金結社アルケミスの将', ver: 2 },
+  p17: { name: '星詠みの魔女エリン', color: 'P', rar: 'nm', atk: 3, text: '盤面に出たターンは、次のカード選択の候補+1、レア・禁忌が2倍出やすくなる。星詠みの魔女の将', ver: 2 },
   p14: { name: '操り糸', color: 'P', rar: 'c', atk: 2, text: '隣の人形を2体、空白マスに複製する（複製はターンの終わりに消滅）。自壊' },
   p16: { name: 'ホムンクルス', color: 'P', rar: 'c', atk: 2, text: '盤面で変化が起きるたびに、自分の攻撃力が永続+1' },
   p18: { name: '水晶教室の見習い', color: 'P', rar: 'c', atk: 2, text: '出るたびに、次のカード選択の再抽選+1（アイテムを使わずに引き直せる）' },
@@ -531,6 +551,10 @@ const DEFS = {
   k18: { name: '呪詛返しの鏡', color: 'K', rar: 'r', atk: 1, text: '盤面の呪いの札をすべて破壊し、1枚につき悪魔の最大HPの3%を加算する。自壊' },
   k19: { name: '祟り神', color: 'K', rar: 'ex', atk: 10, text: '盤面に呪いの札が5枚以上あるターンは、攻撃力が永続×1.3' },
   k21: { name: '墓守の犬', color: 'K', rar: 'c', atk: 3, text: '隣の冥府の札が破壊されるとき、1度だけ代わりに自分が破壊される' },
+  k12: { name: '祟り巫女アミダレ', color: 'K', rar: 'nm', atk: 3, text: '盤面の呪いの札1枚につき、このターン黒すべての攻撃力×1.2。丑三つ衆の将', ver: 2 },
+  k17: { name: '縛りの注連縄', color: 'K', rar: 'c', atk: 2, text: '隣の空白マス1つに、呪いの札を置く（ターンの終わりに消える）', ver: 2 },
+  k20: { name: '冥王モルグ', color: 'K', rar: 'nm', atk: 5, text: 'このターン盤面で破壊された札1枚につき+10。さらに破壊された札1枚につき、このターンだけ空白マスに骸骨を出す。冥府の将', ver: 2 },
+  k22: { name: '黒山羊の司祭エド', color: 'K', rar: 'nm', atk: 3, text: '出るたびに、盤面のヤギ3匹につき十字架+1。山羊教団の将', ver: 2 },
   k8: { name: '屍の王', color: 'K', rar: 'ex', atk: 1, text: 'このターン盤面で破壊された札1枚につき、攻撃力×3' },
 
   w0: { name: '白ヤギ', color: 'W', rar: 'base', atk: 5, text: '効果なし（十字架を持っていると、破壊されたときに数が溜まる）' },
@@ -548,6 +572,8 @@ const DEFS = {
   w13: { name: 'グリフォン', color: 'W', rar: 'c', atk: 3, text: '出るたびに、隣の白以外の札の攻撃力を永続+2' },
   w14: { name: '妖精の輪', color: 'W', rar: 'r', atk: 2, text: '盤面の色の種類が5以上なら、このターン盤面の札すべての攻撃力+5' },
   w15: { name: '仔ヤギ', color: 'W', rar: 'c', atk: 2, text: '盤面に2回出ると白ヤギに育つ（永続の攻撃力は引き継ぐ）' },
+  w10: { name: '聖女アリア', color: 'W', rar: 'nm', atk: 4, text: 'このターン、盤面の白は破壊されない。翼盾の騎士団の将', ver: 2 },
+  w12: { name: '白鹿の王ヌーベルド', color: 'W', rar: 'nm', atk: 4, text: '盤面の色の種類1つにつき、攻撃力×1.3（重ねて掛かる）。幻獣の森の将', ver: 2 },
   w5: { name: '虹の聖杯', color: 'W', rar: 'ex', atk: 1, text: '上下左右の隣の色の種類に応じて、攻撃力が永続で増える（2色で×1.3、3色で×1.6、4色で×2）' },
 
   n1: { name: '探検家', color: 'N', rar: 'c', atk: 2, text: '隣の遺跡を破壊し、その色のレアを1枚山札に加える' },
@@ -560,23 +586,23 @@ for (const k in DEFS) DEFS[k].id = k;
 
 // 版：v1で遊べる札。v2の札（ネームド・蒸機工房など）はカードリストのシートにだけあり、ここに足すときは ver: 2 を付ける
 // GAME_VERSION を 2 にすると、ver: 2 の札もカード選択・遺跡・探検家・キメラの卵に出るようになる
-const GAME_VERSION = 1;
+const GAME_VERSION = 2;
 // 陣営（カードリストのシートと同じ）
 const FACTION = {
-  炎帝軍: ['r0', 'r_ruin', 'r1', 'r2', 'r5', 'r7', 'r11'],
-  灰燼竜団: ['r3', 'r8', 'r4', 'r9', 'r6', 'r13'],
+  炎帝軍: ['r0', 'r_ruin', 'r1', 'r2', 'r5', 'r7', 'r11', 'r10'],
+  灰燼竜団: ['r3', 'r8', 'r4', 'r9', 'r6', 'r13', 'r12'],
   潮の祭司団: ['b_ruin', 'b2', 'b6', 'b25', 'b3', 'b4', 'b_tok', 'b_pl', 'b26', 'b28'],
-  海淵軍: ['b0', 'b20', 'b21', 'b22', 'b23', 'b24', 'b5', 'b9', 'b10', 'b27'],
-  雷鳴軍: ['y0', 'y1', 'y2', 'y3', 'y4', 'y5', 'y_cond', 'y8', 'y9'],
-  蒸機工房: ['y_ruin', 'y6'],
+  海淵軍: ['b29', 'b0', 'b20', 'b21', 'b22', 'b23', 'b24', 'b5', 'b9', 'b10', 'b27'],
+  雷鳴軍: ['y0', 'y1', 'y2', 'y3', 'y4', 'y5', 'y_cond', 'y8', 'y9', 'y7'],
+  蒸機工房: ['y_ruin', 'y6', 'y10', 'y11', 'y12', 'y_gear', 'y13', 'y14', 'y15', 'y_pot'],
   パペイティア: ['p0', 'p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'p5', 'p9', 'p10', 'p11', 'p14'],
-  錬金結社アルケミス: ['p_ruin', 'p2', 'p12', 'p7', 'p13', 'p6', 'p8', 'p8b', 'p8c', 'p16'],
-  星詠みの魔女: ['p3', 'p4', 'p18', 'p19'],
-  冥府: ['k0', 'k_ruin', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k21'],
-  丑三つ衆: ['k10', 'k11', 'k13', 'k14', 'k15', 'k16', 'k18', 'k19'],
-  山羊教団: ['k9', 'k_goat', 'k_baph', 'w0', 'w6', 'w9', 'w15'],
-  翼盾の騎士団: ['w_ruin', 'w1', 'w2', 'w7', 'w8', 'w11'],
-  幻獣の森: ['w3', 'w4', 'w5', 'w13', 'w14'],
+  錬金結社アルケミス: ['p_ruin', 'p2', 'p12', 'p7', 'p13', 'p6', 'p8', 'p8b', 'p8c', 'p16', 'p15'],
+  星詠みの魔女: ['p3', 'p4', 'p18', 'p19', 'p17'],
+  冥府: ['k0', 'k_ruin', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k21', 'k20'],
+  丑三つ衆: ['k10', 'k11', 'k13', 'k14', 'k15', 'k16', 'k18', 'k19', 'k12', 'k17'],
+  山羊教団: ['k9', 'k_goat', 'k_baph', 'w0', 'w6', 'w9', 'w15', 'k22'],
+  翼盾の騎士団: ['w_ruin', 'w1', 'w2', 'w7', 'w8', 'w11', 'w10'],
+  幻獣の森: ['w3', 'w4', 'w5', 'w13', 'w14', 'w12'],
   共通: ['n1', 'n2', 'n3']
 };
 for (const f in FACTION) for (const id of FACTION[f]) DEFS[id].fac = f;
@@ -588,7 +614,7 @@ for (const k of SELF_DESTRUCT) DEFS[k].sd = true;
 for (const k in DEFS) {
   const d = DEFS[k], kw = d.kw ? d.kw.slice() : [];
   let t = d.text;
-  if (d.color === 'Y' && k !== 'y_cond') { kw.unshift('連鎖'); t = t.replace(/^連鎖。/, '').replace('（黄は連鎖する）', ''); }
+  if (d.color === 'Y' && k !== 'y_cond' && k !== 'y_pot') { kw.unshift('連鎖'); t = t.replace(/^連鎖。/, '').replace('（黄は連鎖する）', ''); }
   if (d.sd) { kw.push('自壊'); t = t.replace(/。自壊$/, ''); }
   if (d.rar === 'tok' || k === 'x1') { kw.push('消滅'); t = t.replace(/。?(ターンの終わりに|出たら)消滅する$/, ''); }
   if (t === '効果なし' && kw.length) t = '';
@@ -656,16 +682,16 @@ function neighbors(i, diag) {
 
 function newGame(seed) {
   const rng = makeRng(seed);
-  const bases = ['r0', 'b0', 'y0', 'p0', 'k0', 'w0'];
+  const bases = ['r0', GAME_VERSION >= 2 ? 'b29' : 'b0', 'y0', 'p0', 'k0', 'w0'];
   const deck = []; for (let i = 0; i < 5; i++) deck.push(inst(pick(rng, bases)));
-  const st = { rng, deck, items: { remove: 0, reroll: 0, holy: 0 }, relics: [], grave: [], destroyed: 0, sin: 0, baphBorn: false, stage: 0, turn: 0, stageTurn: 0, totalDamage: 0, dmgBy: {}, best: { dmg: 0, stage: 1 }, demon: demonFor(0), over: false };
+  const st = { rng, deck, items: { remove: 0, reroll: 0, holy: 0 }, relics: [], grave: [], destroyed: 0, pots: [], sin: 0, baphBorn: false, stage: 0, turn: 0, stageTurn: 0, totalDamage: 0, dmgBy: {}, best: { dmg: 0, stage: 1 }, demon: demonFor(0), over: false };
   return st;
 }
 const has = (st, id) => st.relics.includes(id);
 const stageTurns = st => STAGE_TURNS + (has(st, 'glass') ? 1 : 0);
 
 // st を渡すと、BANした札を外す
-function poolFor(filter, st) { const ban = new Set((st && st.banned) || []); return Object.values(DEFS).filter(d => ['c', 'r', 'ruin', 'ex'].includes(d.rar) && !d.noPool && d.ver <= GAME_VERSION && !ban.has(d.id) && filter(d)); }
+function poolFor(filter, st) { const ban = new Set((st && st.banned) || []); return Object.values(DEFS).filter(d => ['c', 'r', 'ruin', 'ex', 'nm'].includes(d.rar) && !d.noPool && d.ver <= GAME_VERSION && !ban.has(d.id) && filter(d)); }
 // 賢者の石：壊れると次の段階に変わる（超越者は壊れると消える）
 const STONE = { p8: 'p8b', p8b: 'p8c' };
 let TRANSCEND_MUL = 1.5, CRACKED_MUL = 3; // 超越者が錬金結社に掛ける倍率・ひび割れた賢者の石の倍率（ボットで調整）
@@ -673,15 +699,17 @@ const DOLLS = ['p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'];
 const CYCLE = { p1d: 'p1e', p1e: 'p1f', p1f: 'p1d' }; // 人形の最終形は3形態を循環する
 const SIN_GOAL = 5; // 十字架：この数以降に破壊されたヤギがバフォメットになる
 function weightedPick(rng, list, rareMul = 1) {
-  const w = d => d.rar === 'c' ? 3 : d.rar === 'ruin' ? 2 : d.rar === 'ex' ? 0.7 * rareMul : rareMul;
+  const w = d => d.rar === 'c' ? 3 : d.rar === 'ruin' ? 2 : d.rar === 'ex' || d.rar === 'nm' ? 0.7 * rareMul : rareMul;
   let t = list.reduce((s, d) => s + w(d), 0), x = rng() * t;
   for (const d of list) { x -= w(d); if (x <= 0) return d.id; }
   return list[list.length - 1].id;
 }
 // レア・禁忌の出やすさ：星詠みの羅針盤×2、遺跡の地図×1.5、そのターンに出た占い師1枚につき×1.5
-function rareMulOf(st) { return (has(st, 'compass') ? 2 : 1) * (has(st, 'chart') ? 1.5 : 1) * 1.5 ** (st.seers || 0); }
+function rareMulOf(st) { return (has(st, 'compass') ? 2 : 1) * (has(st, 'chart') ? 1.5 : 1) * 1.5 ** (st.seers || 0) * (st.erin ? 2 : 1); }
+// ネームド（将）：山札に1枚でもあると、カード選択に出ない
+const hasNamed = st => st.deck.some(c => DEFS[c.def].rar === 'nm');
 function offerCards(st) {
-  const n = has(st, 'eye') ? 4 : 3, out = [], all = poolFor(() => true, st), mul = rareMulOf(st);
+  const n = (has(st, 'eye') ? 4 : 3) + (st.erin ? 1 : 0), out = [], nmOk = !hasNamed(st), all = poolFor(d => nmOk || d.rar !== 'nm', st), mul = rareMulOf(st);
   // 回遊魚：必ずレアを1枚入れる
   if (st.rareNext > 0) { const rp = all.filter(d => d.rar === 'r'); if (rp.length) out.push(pick(st.rng, rp).id); }
   // 凶星：必ず禁忌を1枚入れる
@@ -690,7 +718,7 @@ function offerCards(st) {
   return shuffle(st.rng, out);
 }
 // カード選択が終わったら、そのターン限りの効果を消す
-function endPick(st) { st.seers = 0; if (st.rareNext > 0) st.rareNext--; if (st.exNext > 0) st.exNext--; st.freeReroll = 0; }
+function endPick(st) { st.seers = 0; st.erin = false; if (st.rareNext > 0) st.rareNext--; if (st.exNext > 0) st.exNext--; st.freeReroll = 0; }
 function offerRelics(st) {
   const left = shuffle(st.rng, RELICS.filter(r => !st.relics.includes(r.id) && !(st.usedRelics || []).includes(r.id)));
   return left.slice(0, 3).map(r => r.id);
@@ -720,8 +748,12 @@ function playTurn(st) {
   // 配置
   // 青は同じ名前どうしで1マスに重なる（コバンザメはどの青の束にも重なる）。重なってマスが空いた分は続けて引く
   const order = shuffle(rng, st.deck.slice());
-  const free = shuffle(rng, [...Array(CELLS).keys()]);
+  // 蒸気釜：ターンをまたいで同じマスに残る
+  st.pots = st.pots || [];
+  const potCellsAtStart = new Set(st.pots.map(p => p.cell));
+  const free = shuffle(rng, [...Array(CELLS).keys()].filter(i => !potCellsAtStart.has(i)));
   const board = Array.from({ length: CELLS }, () => null);
+  for (const p of st.pots) board[p.cell] = { c: p.c, dead: false, token: true, pot: true, add: 0, mul: 1, val: 0, tags: [] };
   const stackKey = b => { const k = b.stack.find(x => x.def !== 'b9'); return k ? k.def : null; };
   const canStack = c => false; // 重なる仕組みはなくした
   for (const c of order) {
@@ -743,7 +775,7 @@ function playTurn(st) {
   const empties = () => board.map((b, i) => b ? -1 : i).filter(i => i >= 0);
   const D = i => DEFS[board[i].c.def];
   // 演出用の出来事（起きた順）。t: spawn/trans/hatch/up/color/kill/fail/rebirth/vanish
-  const fx = [], snapC = c => ({ def: c.def, color: c.color, perm: c.perm });
+  const fx = [], snapC = c => ({ def: c.def, color: c.color, perm: c.perm, press: c.press ? c.press.slice() : undefined });
 
   // A0: 丑の刻参り：自分以外のランダムな2枚を、このターンだけ呪いの札に置き換える（元の札は山札に残る）
   for (let i = 0; i < CELLS; i++) {
@@ -763,6 +795,15 @@ function playTurn(st) {
     if (!live(i) || board[i].token) continue;
     const fill = (cells, def, tag) => { for (const j of cells) { board[j] = { c: inst(def), dead: false, token: true, add: 0, mul: 1, val: 0, tags: [tag] }; fx.push({ t: 'spawn', cell: j, src: i, to: snapC(board[j].c) }); } return cells.length; };
     if (board[i].c.def === 'b2') { const n = fill(neighbors(i).filter(j => !board[j]), 'b_tok', 'しずく'); if (n) log.push(`${DEFS.b2.name}がしずくを${n}つ置いた`); }
+    if (board[i].c.def === 'k17') { // 縛りの注連縄：隣の空白マス1つに呪いの札を置く
+      const e = neighbors(i).filter(j => !board[j]);
+      if (e.length) { const j = pick(rng, e); board[j] = { c: inst('x1'), dead: false, token: true, cursed: true, add: 0, mul: 1, val: 0, tags: ['注連縄'] }; fx.push({ t: 'spawn', cell: j, src: i, to: snapC(board[j].c) }); log.push('縛りの注連縄が呪いの札を置いた'); }
+    }
+    if (board[i].c.def === 'y12') { // 歯車職人：空白マスに歯車を2枚（蒸気釜の隣を優先）
+      const nearPot = j => neighbors(j).some(k => board[k] && board[k].pot);
+      const e = shuffle(rng, empties()).sort((a, b) => nearPot(b) - nearPot(a)).slice(0, 2);
+      const n = fill(e, 'y_gear', '歯車'); if (n) log.push(`歯車職人が歯車を${n}枚置いた`);
+    }
     if (board[i].c.def === 'b25') { const n = fill(empties(), 'b_pl', 'プランクトン'); if (n) log.push(`潮の大渦がプランクトンを${n}匹呼んだ`); }
     if (board[i].c.def === 'p14') { // 操り糸：隣で一番強い人形を、このターンだけ空白マスに複製する
       const dl = neighbors(i).filter(j => live(j) && !board[j].token && DOLLS.includes(board[j].c.def)).sort((a, b) => (DEFS[board[b].c.def].atk + board[b].c.perm) - (DEFS[board[a].c.def].atk + board[a].c.perm));
@@ -785,6 +826,40 @@ function playTurn(st) {
       }
     }
   }
+
+  // A2: 蒸機工房（蒸気釜と圧力）
+  const potIdx = () => board.map((b, j) => b && b.pot && !b.dead ? j : -1).filter(j => j >= 0);
+  const dist = (a, b) => Math.abs(a % COLS - b % COLS) + Math.abs(Math.floor(a / COLS) - Math.floor(b / COLS));
+  const nearestPot = i => potIdx().sort((a, b) => dist(i, a) - dist(i, b))[0];
+  const press = (j, v, src, why) => { const from = snapC(board[j].c); board[j].c.press.push(v); board[j].tags.push('圧力+1'); fx.push({ t: 'trans', cell: j, src, from, to: snapC(board[j].c) }); if (why) log.push(why); };
+  const makePot = i => { // 機械の隣の空白マス → ほかの空白マス → 機械以外の札と入れ替え（入れ替えた札は山札に残る）
+    if (potIdx().length >= 2) return undefined;
+    const busy = j => board[j] && (board[j].pot || (DEFS[board[j].c.def].kw || []).includes('機械'));
+    let j = shuffle(rng, neighbors(i).filter(k => !board[k]))[0] ?? pick(rng, empties());
+    if (j === undefined) { const t = shuffle(rng, board.map((b, k) => k).filter(k => k !== i && board[k] && !busy(k))).sort((a, b) => dist(i, a) - dist(i, b)); j = t[0]; }
+    if (j === undefined) return undefined;
+    const pc = inst('y_pot'); pc.press = [];
+    board[j] = { c: pc, dead: false, token: true, pot: true, add: 0, mul: 1, val: 0, tags: ['出現'] };
+    st.pots.push({ cell: j, c: pc }); fx.push({ t: 'spawn', cell: j, src: i, to: snapC(pc) }); log.push('蒸気釜が現れた');
+    return j;
+  };
+  for (let i = 0; i < CELLS; i++) { // 機械：攻撃力を記録した圧力を積む
+    if (!live(i) || board[i].pot || !(DEFS[board[i].c.def].kw || []).includes('機械')) continue;
+    let j = neighbors(i).find(k => board[k] && board[k].pot);
+    if (j === undefined) j = makePot(i) ?? nearestPot(i);
+    if (j === undefined) continue;
+    const v = (DEFS[board[i].c.def].atk + board[i].c.perm) * (board[i].c.def === 'y11' ? 2 : 1);
+    press(j, v, i, `${DEFS[board[i].c.def].name}が圧力を積んだ（記録${v}）`);
+  }
+  const conds = board.filter((b, j) => live(j) && b.c.def === 'y_cond').length;
+  for (let i = 0; i < CELLS; i++) {
+    if (!live(i) || board[i].pot) continue; const d = board[i].c.def;
+    if (d === 'y_gear') for (const j of neighbors(i)) if (board[j] && board[j].pot) press(j, 0, i);
+    if (d === 'y14' && conds) { const j = nearestPot(i); if (j !== undefined) { for (let n = 0; n < conds; n++) press(j, 0, i); log.push(`発電機：伝導体${conds}枚で圧力+${conds}`); } }
+    if (d === 'y15') for (const j of potIdx()) if (Math.floor(j / COLS) === Math.floor(i / COLS)) press(j, 0, i, '飛行船：同じ行の蒸気釜の圧力+1');
+    if (d === 'y10') { const ps = potIdx(); for (const j of ps) press(j, 0, i); if (ps.length) log.push('機関長ギアハルト：蒸気釜すべての圧力+1'); }
+  }
+  const gearX2 = board.some((b, j) => live(j) && b.c.def === 'y10');
 
   // 破壊・変化の共通処理
   let turnKills = 0, baphNow = 0, transCount = 0; const transformed = [];
@@ -867,7 +942,7 @@ function playTurn(st) {
         transform(i, pick(rng, poolFor(d => d.rar === 'r', st)).id, '孵化');
       } else { board[i].dead = true; turnKills++; board[i].tags.push('自壊'); fx.push({ t: 'fail', cell: i, src: i }); log.push('キメラの卵は孵らず自壊した'); }
     } else if (c.def === 'b3') { // 大海蛇：隣の札1枚を、このターンだけ獲物にする
-      const t = neighbors(i).filter(j => live(j) && board[j].c.def !== 'x1' && !PRED[board[j].c.def] && board[j].c.def !== 'b3' && !DEFS[board[j].c.def].prey && !board[j].prey);
+      const t = neighbors(i).filter(j => live(j) && !board[j].pot && board[j].c.def !== 'x1' && !PRED[board[j].c.def] && board[j].c.def !== 'b3' && !DEFS[board[j].c.def].prey && !board[j].prey);
       if (t.length) { const j = pick(rng, t); board[j].prey = true; board[j].tags.push('獲物'); fx.push({ t: 'up', cell: j, src: i }); log.push(`大海蛇が${DEFS[board[j].c.def].name}を獲物にした`); }
     }
   }
@@ -897,6 +972,11 @@ function playTurn(st) {
 
   // C: 破壊
   const angelAt = new Set(); for (let i = 0; i < CELLS; i++) if (live(i) && board[i].c.def === 'w2') neighbors(i).forEach(j => angelAt.add(j));
+  // 聖女アリア：このターン盤面の白は破壊されない
+  if (board.some((b, i) => live(i) && b.c.def === 'w10')) for (let i = 0; i < CELLS; i++) if (live(i) && isColor(board[i].c, 'W')) angelAt.add(i);
+  const potSafe = new Set(board.map((b, i) => b && b.pot ? i : -1).filter(i => i >= 0)); // 蒸気釜は破壊されない
+  potSafe.forEach(i => angelAt.add(i));
+  let burnSum = 0; // 灰竜ヴァルカン：このターン燃えた札の攻撃力の合計
   const onBoard = def => board.some((b, k) => live(k) && b.c.def === def);
   let cur = -1; // 今処理している札（破壊の原因）
   let lastAtk = 0; // 直前に破壊した札の攻撃力
@@ -944,7 +1024,13 @@ function playTurn(st) {
       const byWeak = (a, b) => (board[b].c.def === 'x1') - (board[a].c.def === 'x1') || (DEFS[board[a].c.def].atk + board[a].c.perm) - (DEFS[board[b].c.def].atk + board[b].c.perm);
       const others = nb.filter(j => !isColor(board[j].c, 'R')).sort(byWeak), reds = nb.filter(j => isColor(board[j].c, 'R')).sort(byWeak);
       const tgt = others[0] ?? reds[0];
-      if (tgt !== undefined) { kill(tgt, DEFS.r4.name); const g = Math.max(1, lastAtk); c.perm += g; board[i].tags.push('永続+' + g); }
+      if (tgt !== undefined) { kill(tgt, DEFS.r4.name); burnSum += lastAtk; const g = Math.max(1, lastAtk); c.perm += g; board[i].tags.push('永続+' + g); }
+    }
+    if (c.def === 'r12') { // 灰竜ヴァルカン：隣の札を1枚燃やす（お邪魔→赤以外の弱い札→弱い赤）
+      const nb = neighbors(i).filter(j => live(j) && !angelAt.has(j));
+      const byWeak = (a, b) => (board[b].c.def === 'x1') - (board[a].c.def === 'x1') || (DEFS[board[a].c.def].atk + board[a].c.perm) - (DEFS[board[b].c.def].atk + board[b].c.perm);
+      const tgt = nb.filter(j => !isColor(board[j].c, 'R')).sort(byWeak)[0] ?? nb.filter(j => isColor(board[j].c, 'R')).sort(byWeak)[0];
+      if (tgt !== undefined) { kill(tgt, DEFS.r12.name); burnSum += lastAtk; }
     }
     const prot = j => live(j) && !angelAt.has(j) && j !== i;
     const atkOf = j => DEFS[board[j].c.def].atk + board[j].c.perm;
@@ -957,7 +1043,7 @@ function playTurn(st) {
       t.forEach(j => { if (live(j)) { kill(j, '死神'); board[i].add += lastAtk; } });
     }
     if (c.def === 'r8') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) {
-      kill(j, '焼却炉', true);
+      kill(j, '焼却炉', true); burnSum += lastAtk;
       for (const k of neighbors(i)) if (live(k) && !board[k].token && isColor(board[k].c, 'R')) { board[k].c.perm += 3; board[k].tags.push('永続+3'); }
     }
     if (c.def === 'y6') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) { kill(j, '避雷針', true); log[log.length - 1] = '避雷針が呪いの札を吸い取った'; board[i].absorb = (board[i].absorb || 0) + 1; }
@@ -998,6 +1084,13 @@ function playTurn(st) {
     }
   }
 
+  // C2: 冥王モルグ：破壊された札1枚につき、このターンだけ空白マスに骸骨を出す
+  for (let i = 0; i < CELLS; i++) if (live(i) && board[i].c.def === 'k20' && turnKills) {
+    let n = 0;
+    for (const j of shuffle(rng, empties()).slice(0, turnKills)) { board[j] = { c: inst('k0'), dead: false, token: true, add: 0, mul: 1, val: 0, tags: ['冥王'] }; fx.push({ t: 'spawn', rev: true, cell: j, src: i, to: snapC(board[j].c) }); n++; }
+    if (n) log.push(`冥王モルグが骸骨を${n}体呼び出した`);
+  }
+
   // D: 得点
   // 盤面の青すべて（束の中の札も1枚ずつ）
   const deadNow = turnKills;
@@ -1007,8 +1100,9 @@ function playTurn(st) {
   const school = board.filter((b, i) => live(i) && b.c.def === 'b20').length;
   const dolls = board.map((b, i) => i).filter(i => live(i) && DOLLS.includes(board[i].c.def));
   const curses = board.filter((b, i) => live(i) && b.c.def === 'x1').length;
-  const kinds = new Set(board.filter((b, i) => live(i) && b.c.def !== 'x1').map(b => colorOf(b.c))).size;
-  const guarded = board.filter((b, i) => live(i) && angelAt.has(i)).length;
+  const kinds = new Set(board.filter((b, i) => live(i) && !b.pot && b.c.def !== 'x1').map(b => colorOf(b.c))).size;
+  const guarded = board.filter((b, i) => live(i) && !b.pot && angelAt.has(i)).length;
+  let amidare = false;
   const dbl = (b, why) => { const a = DEFS[b.c.def].atk; b.c.perm = (a + b.c.perm) * 2 - a; b.tags.push('永続×2'); log.push(`${DEFS[b.c.def].name}${why}（攻撃力${a + b.c.perm}）`); };
   for (let i = 0; i < CELLS; i++) {
     if (!live(i)) continue; const b = board[i];
@@ -1043,6 +1137,11 @@ function playTurn(st) {
     if (b.c.def === 'b20') b.add += 2 * school;
     if (b.c.def === 'k19' && curses >= 5 && !b.token) { const a = DEFS.k19.atk; b.c.perm = Math.round((a + b.c.perm) * 1.3) - a; b.tags.push('永続×1.3'); log.push(`祟り神が荒ぶった（攻撃力${a + b.c.perm}）`); }
     if (b.c.def === 'w11') b.add += 5 * guarded;
+    if (b.c.def === 'r10') { b.add += 3 * reds; if (reds >= 8) { b.mul *= 2; b.tags.push('炎帝×2'); } }
+    if (b.c.def === 'p15' && transCount) { b.add += 5 * transCount; b.tags.push(`変化${transCount}回`); }
+    if (b.c.def === 'k20' && deadNow) b.add += 10 * deadNow;
+    if (b.c.def === 'w12' && kinds) { b.mul *= 1.3 ** kinds; b.tags.push(`${kinds}色×1.3`); }
+    if (b.c.def === 'k12' && curses && !amidare) { amidare = true; const m = 1.2 ** curses; board.forEach((o, j) => { if (live(j) && isColor(o.c, 'K')) { o.mul *= m; o.tags.push(`祟り×${+m.toFixed(2)}`); } }); }
     if (b.c.def === 'w14' && kinds >= 5) board.forEach((o, j) => { if (live(j) && o.c.def !== 'x1') { o.add += 5; o.tags.push('妖精の輪+5'); } });
   }
   const destroyedCount = st.destroyed * (has(st, 'key') ? 2 : 1);
@@ -1066,7 +1165,7 @@ function playTurn(st) {
   // 連鎖
   const diag = board.some((b, i) => live(i) && b.c.def === 'y4');
   const seen = new Set(); const chains = [], overload = [];
-  const isNode = i => live(i) && (isYellow(board[i].c) || board[i].c.def === 'w4');
+  const isNode = i => live(i) && !board[i].pot && (isYellow(board[i].c) || board[i].c.def === 'w4');
   const col = i => i % COLS;
   const hawkAt = i => live(i) && board[i].c.def === 'y8';
   // つながる先：ふつうは上下左右（雷雲で斜めも）。落雷は周り8マス。稲妻の鷹は同じ列の黄すべてとつながる
@@ -1086,16 +1185,23 @@ function playTurn(st) {
   }
   for (const g of chains) {
     const yel = g.filter(x => isYellow(board[x].c)).length;
-    const step = g.length - 1 + g.filter(x => board[x].c.def === 'y3').length + (has(st, 'coil') ? 1 : 0);
+    const step = g.length - 1 + g.filter(x => board[x].c.def === 'y3').length + 2 * g.filter(x => board[x].c.def === 'y7').length + (has(st, 'coil') ? 1 : 0);
     const m = ladder(step);
     const charge = g.reduce((s2, x) => s2 + (board[x].absorb || 0), 0); // 避雷針が吸い取った呪いの数
     if (charge) for (const x of g) if (isYellow(board[x].c) && !board[x].token) { board[x].c.perm += charge; board[x].tags.push('永続+' + charge); }
-    if (g.length >= OVERLOAD_FROM) for (const x of g) if (isYellow(board[x].c) && board[x].c.def !== 'y_cond' && rng() < (g.length - OVERLOAD_FROM + 1) * OVERLOAD_RATE) overload.push(x);
+    if (g.length >= OVERLOAD_FROM) for (const x of g) if (isYellow(board[x].c) && board[x].c.def !== 'y_cond' && board[x].c.def !== 'y7' && rng() < (g.length - OVERLOAD_FROM + 1) * OVERLOAD_RATE) overload.push(x);
     for (const x of g) { board[x].mul *= m; if (m > 1) board[x].tags.push('連鎖×' + m); if (board[x].c.def === 'y2') board[x].add += yel * 2; if (board[x].c.def === 'y5') board[x].add += 2 ** yel - 1; }
   }
   const charm = onBoard('k14');
+  const maxPress = Math.max(0, ...board.filter(b => b && b.pot).map(b => b.c.press.length));
   for (let i = 0; i < CELLS; i++) {
     if (!live(i)) continue; const b = board[i];
+    if (b.pot) { // 蒸気釜：圧力5つで放出
+      if (b.c.press.length >= 5) { const sum = b.c.press.reduce((s2, v) => s2 + v, 0); b.val = sum * 5 * (gearX2 ? 2 : 1); b.released = true; b.tags.push(`放出（記録${sum}×5${gearX2 ? '×2' : ''}）`); log.push(`蒸気釜が放出した（${b.val}）`); }
+      else b.val = 0;
+      continue;
+    }
+    if (b.c.def === 'y13' && maxPress < 3) { b.val = 0; b.tags.push('圧力不足'); continue; }
     if (b.c.def === 'x1') { b.val = (has(st, 'bell') ? 3 : charm ? 1 : 0) + (has(st, 'curse') ? Math.ceil(st.demon.maxHp * 0.01) : 0); continue; }
     if (b.c.def === 'w3') continue;
     if (b.c.def === 'y_cond') { b.val = 0; continue; }
@@ -1124,6 +1230,9 @@ function playTurn(st) {
         st.grave.push(Object.assign({}, c));
         const a = DEFS.r9.atk; c.perm = (a + c.perm) * 2 - a; b.tags.push('復活'); fx.push({ t: 'rebirth', post: true, cell: i, src: i });
         log.push(`不死鳥が灰から蘇った（攻撃力${a + c.perm}）`);
+      } else if (c.def === 'r12') { // 灰竜ヴァルカン：このターン燃えた札の攻撃力を永続で得て山札に戻る
+        st.grave.push(Object.assign({}, c)); c.perm += burnSum; b.tags.push('復活'); fx.push({ t: 'rebirth', post: true, cell: i, src: i });
+        log.push(`灰竜ヴァルカンが灰から蘇った（永続+${burnSum}）`);
       } else if (c.def === 'r13') { // 灰の卵：破壊されると不死鳥に変わる
         removeFromDeck(c); st.grave.push(c); const nw = inst('r9'); nw.perm = 0; st.deck.push(nw);
         b.tags.push('孵化'); fx.push({ t: 'rebirth', post: true, cell: i, src: i }); log.push('灰の卵から不死鳥が生まれた');
@@ -1157,6 +1266,12 @@ function playTurn(st) {
       if (c.def === 'p19') { st.exNext = (st.exNext || 0) + 1; log.push('凶星が自壊した：次のカード選択に禁忌が入る'); } else log.push('落雷は自壊した');
       continue;
     }
+    if (c.def === 'b0') { // タイニーフィッシュ：3回出ても食べられなかったら小魚に育つ
+      c.seen = (c.seen || 0) + 1;
+      if (c.seen >= 3) { const from = snapC(c); c.def = 'b21'; delete c.seen; fx.push({ t: 'trans', post: true, cell: i, src: i, from, to: snapC(c) }); b.tags.push('成長'); log.push('タイニーフィッシュが小魚に育った'); continue; }
+    }
+    if (c.def === 'p17') st.erin = true; // 星詠みの魔女エリン：次のカード選択に効く
+    if (c.def === 'k22') { const g = board.filter((o, j) => live(j) && ['w0', 'w15', 'k_goat', 'k_baph'].includes(o.c.def)).length, n = Math.floor(g / 3); if (n) { st.sin += n; b.tags.push('十字架+' + n); log.push(`黒山羊の司祭エド：ヤギ${g}匹で十字架+${n}`); } }
     if (c.def === 'w15') { // 仔ヤギ：2回出ると白ヤギに育つ
       c.seen = (c.seen || 0) + 1;
       if (c.seen >= 2) { const from = snapC(c); c.def = 'w0'; delete c.seen; fx.push({ t: 'trans', post: true, cell: i, src: i, from, to: snapC(c) }); b.tags.push('成長'); log.push('仔ヤギが白ヤギに育った'); continue; }
@@ -1200,6 +1315,8 @@ function playTurn(st) {
     fx.push({ t: 'trans', post: true, cell: x, src: x, from, to: snapC(c) });
     b.tags.push('過負荷'); log.push(`${DEFS[c.orig].name}が過負荷で放電した`);
   }
+  // 放出した蒸気釜は消える
+  for (const p of st.pots.slice()) { const b = board[p.cell]; if (b && b.released) { st.pots.splice(st.pots.indexOf(p), 1); b.tags.push('消滅'); fx.push({ t: 'vanish', post: true, cell: p.cell, src: p.cell }); } }
   const baph = baphNow > 0 && !st.baphBorn;
   if (baphNow) st.baphBorn = true;
   st.demon.hp = Math.max(0, st.demon.hp - total);
@@ -1231,7 +1348,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { PRED, ta
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-const RAR = { base: '効果なし', c: 'コモン', r: 'レア', ruin: '遺跡', evo: '変化先', tok: '一時', x: 'お邪魔', ex: '禁忌' };
+const RAR = { base: '効果なし', c: 'コモン', r: 'レア', ruin: '遺跡', evo: '変化先', tok: '一時', x: 'お邪魔', ex: '禁忌', nm: 'ネームド（将）', pot: '盤面に残る' };
 // 桁数に合わせて数字を小さくする（色アイコンと重ならないように）
 function vCls(n) { const L = String(n).length; return L >= 7 ? 'l7' : L === 6 ? 'l6' : L === 5 ? 'l5' : L === 4 ? 'long' : ''; }
 // 青の束の帯：合体できる束は5つの目盛りで進み具合を、そうでない束は枚数だけを見せる
@@ -1260,7 +1377,7 @@ let st, ui;
 function fresh() { st = newGame(); ui = { phase: 'ready', res: null, offers: [], relicOffers: [], killed: false }; }
 function tileHTML(c, b, extra, delay) {
   const d = DEFS[c.def], col = colorOf(c);
-  const cls = ['tile', ART.has(c.def) ? 'has-art' : '', LIGHT[col] && !ART.has(c.def) ? 'light' : '', d.rar === 'c' ? 'com' : '', d.rar === 'r' ? 'rare' : '', d.rar === 'ruin' ? 'ruin' : '', d.rar === 'ex' ? 'ex' : '', d.rar === 'evo' ? 'evo' : '', d.rar === 'x' ? 'xk' : '', d.sd ? 'sd' : '', extra || ''];
+  const cls = ['tile', ART.has(c.def) ? 'has-art' : '', LIGHT[col] && !ART.has(c.def) ? 'light' : '', d.rar === 'c' ? 'com' : '', d.rar === 'r' ? 'rare' : '', d.rar === 'ruin' ? 'ruin' : '', d.rar === 'ex' ? 'ex' : '', d.rar === 'nm' ? 'nm' : '', d.rar === 'pot' ? 'potc' : '', d.rar === 'evo' ? 'evo' : '', d.rar === 'x' ? 'xk' : '', d.sd ? 'sd' : '', extra || ''];
   let val = '';
   if (b) {
     if (b.token) cls.push('tok');
@@ -1278,11 +1395,12 @@ function tileHTML(c, b, extra, delay) {
   const ic = LIGHT[col] ? '#3a2a10' : '#fff';
   const badge = dual ? `<span class="g dual" style="--c2:var(--Y);--ic:#fff">${iconSvg(col)}</span>` : `<span class="g" style="--ic:${ic}">${iconSvg(col)}</span>`;
   const P = PRED[c.def];
-  const sk = b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
+  const pips = (n, on) => `<span class="skb"><span class="pp">${Array.from({ length: n }, (_, k) => `<b class="${k < on ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`;
+  const sk = c.press ? pips(5, Math.min(5, c.press.length)) : b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
   return `<div class="${cls.join(' ')}" aria-label="${esc(d.name)}" style="--c:var(--${col});--t:${t}${delay != null ? ';--d:' + delay + 'ms' : ''}">${face}<i class="fr"></i>${badge}${val}${sk}${STARS[d.rar] ? `<span class="st ${d.rar}">${STARS[d.rar]}</span>` : ''}</div>`;
 }
-const STARS = { c: '★', r: '★★', ex: '★★★' };
-const ART = new Set(["b0", "b10", "b2", "b20", "b21", "b22", "b23", "b24", "b25", "b26", "b27", "b28", "b3", "b4", "b5", "b6", "b9", "b_pl", "b_ruin", "b_tok", "bg", "demon_0", "demon_1", "demon_2", "demon_3", "demon_4", "demon_5", "demon_6", "demon_7", "demon_8", "demon_9", "k0", "k1", "k10", "k11", "k13", "k14", "k15", "k16", "k18", "k19", "k2", "k21", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k_baph", "k_goat", "k_ruin", "n1", "n2", "n3", "p0", "p1", "p10", "p11", "p12", "p13", "p14", "p16", "p18", "p19", "p1b", "p1c", "p1d", "p1e", "p1f", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p8b", "p8c", "p9", "p_ruin", "r0", "r1", "r11", "r13", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r_ruin", "relic_bell", "relic_chart", "relic_coil", "relic_compass", "relic_cross", "relic_curse", "relic_emB", "relic_emK", "relic_emP", "relic_emR", "relic_emW", "relic_emY", "relic_eye", "relic_fang", "relic_glass", "relic_key", "relic_map", "relic_pot", "relic_scale", "title", "w0", "w1", "w11", "w13", "w14", "w15", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w_ruin", "x1", "y0", "y1", "y2", "y3", "y4", "y5", "y6", "y8", "y9", "y_ruin"]);
+const STARS = { c: '★', r: '★★', ex: '★★★', nm: '将' };
+const ART = new Set(["b0", "b10", "b2", "b20", "b21", "b22", "b23", "b24", "b25", "b26", "b27", "b28", "b29", "b3", "b4", "b5", "b6", "b9", "b_pl", "b_ruin", "b_tok", "bg", "demon_0", "demon_1", "demon_2", "demon_3", "demon_4", "demon_5", "demon_6", "demon_7", "demon_8", "demon_9", "k0", "k1", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17", "k18", "k19", "k2", "k20", "k21", "k22", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k_baph", "k_goat", "k_ruin", "n1", "n2", "n3", "p0", "p1", "p10", "p11", "p12", "p13", "p14", "p15", "p16", "p17", "p18", "p19", "p1b", "p1c", "p1d", "p1e", "p1f", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p8b", "p8c", "p9", "p_ruin", "r0", "r1", "r10", "r11", "r12", "r13", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r_ruin", "relic_bell", "relic_chart", "relic_coil", "relic_compass", "relic_cross", "relic_curse", "relic_emB", "relic_emK", "relic_emP", "relic_emR", "relic_emW", "relic_emY", "relic_eye", "relic_fang", "relic_glass", "relic_key", "relic_map", "relic_pot", "relic_scale", "title", "w0", "w1", "w10", "w11", "w12", "w13", "w14", "w15", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w_ruin", "x1", "y0", "y1", "y10", "y11", "y12", "y13", "y14", "y15", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y_cond", "y_gear", "y_pot", "y_ruin"]);
 const artTag = (id, cls) => ART.has(id) ? `<img class="${cls}" src="img/${id}.png" alt="">` : '';
 const relicArt = (id, cls) => artTag('relic_' + id, cls); // レリックのアイコン（img/relic_<id>.png）
 const COLOR_G = col => ({ R: '火', B: '水', Y: '雷', P: '魔', K: '死', W: '聖', N: '探', X: '呪' }[col]);
@@ -1386,7 +1504,7 @@ function setFace(i, card, token) {
   t.innerHTML = tileHTML(card, null, token ? 'tok' : '').replace('<div class', slotAttr(i));
   const n = t.firstElementChild;
   if (el.dataset.i) for (const c of ['dead', 'gone', 'src', 'stacked']) if (el.classList.contains(c)) n.classList.add(c);
-  const osk = el.querySelector('.skb'); if (osk) n.appendChild(osk.cloneNode(true));
+  const osk = el.querySelector('.skb'); if (osk && !n.querySelector('.skb')) n.appendChild(osk.cloneNode(true));
   el.replaceWith(n); return n;
 }
 // 出来事1件を「開始」と「中間（見た目の切り替え）」の2つの動作に分ける
@@ -1508,6 +1626,7 @@ function playAnim(res, prevHp, done) {
     $('board').querySelectorAll('.src,.pop').forEach(s => s.classList.remove('src', 'pop'));
     // 束の枚数を最終の状態にそろえる（合体で減った分など）
     res.board.forEach((b, i) => { const el = slot(i); if (!b || !el || !el.dataset.i) return; const n = b.stack ? b.stack.length : 1;
+      if (b.pot) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.press.length) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); if (b.released) el.classList.add('gone'); return; }
       el.querySelector('.skb')?.remove(); el.classList.toggle('stacked', n > 1);
       if (n > 1) el.insertAdjacentHTML('beforeend', stackBand(b.stack)); });
     anim = null; $('go').disabled = false; done();
@@ -1523,8 +1642,8 @@ function showOffers() {
   const BACK = `<span class="back"><svg viewBox="0 0 24 24"><path d="M12 1.5l2.3 7.2L21.5 12l-7.2 2.3L12 22.5l-2.3-8.2L2.5 12l7.2-3.3z"/></svg></span>`;
   if (fresh) ui.offers.forEach((id, k) => se('card_flip', 120 + k * 220));
   const n = ui.offers.map((id, k) => {
-    const d = DEFS[id], rc = d.rar === 'ex' ? ' r-ex' : d.rar === 'r' ? ' r-r' : '';
-    return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)} <small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}</small></b><span>${effHTML(d)}</span></div></button>`;
+    const d = DEFS[id], rc = d.rar === 'ex' ? ' r-ex' : d.rar === 'nm' ? ' r-nm' : d.rar === 'r' ? ' r-r' : '';
+    return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : d.rar === 'nm' ? '<span class="exl">ネームド</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)} <small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}</small></b><span>${effHTML(d)}</span></div></button>`;
   }).join('');
   const sub = ban ? 'BANする札を選んでください。BANした札は今後出なくなります。このターンはカードをもらえません'
     : `山札 ${st.deck.length}枚${rareMulOf(st) > 1 ? `・レアが出やすい（×${+rareMulOf(st).toFixed(2)}）` : ''}${st.rareNext > 0 ? '・回遊魚がレアを連れてきた' : ''}${st.exNext > 0 ? '・凶星が禁忌を呼んだ' : ''}`;
@@ -1563,7 +1682,9 @@ function showRules() {
   openSheet(`<h2>ルール</h2><div class="rules">
   <p>1. 召喚すると、カードが山札から4×5の盤面にランダムに並び、攻撃力の合計が悪魔へのダメージになる。（山札が21枚以上なら、20枚がランダムに選ばれる。）</p>
   <p>2. 悪魔ごとに5ターン以内にHPを削り切れなければゲームオーバー。悪魔を倒すとレリック（永続効果を持つアイテム）を1つ獲得できる。</p>
-  <p>3. 毎ターン終了時、ランダムに選ばれる3枚から1枚を山札に加えられる。BANボタンから悪魔ごとに1回、カードをそれ以降出現しないようにできる。</p></div>
+  <p>3. 毎ターン終了時、ランダムに選ばれる3枚から1枚を山札に加えられる。BANボタンから悪魔ごとに1回、カードをそれ以降出現しないようにできる。</p>
+  <p>4. ネームド（将）は各陣営の切り札。山札に1枚あるあいだは、ほかのネームドは選択肢に出ない。</p>
+  <p>5. 機械の札が出ると、攻撃力を記録した圧力が蒸気釜に積まれる。蒸気釜はターンをまたいで盤面に残り、圧力5つで放出して記録の合計×5のダメージになる。</p></div>
   <div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 
@@ -1614,7 +1735,7 @@ function showBaph() {
   openSheet(`<h2>バフォメットが生まれた</h2><p class="sub">十字架の数が${st.sin}に達しました</p><p>破壊されたヤギが、バフォメットとして山札に戻りました。これ以降に破壊されたヤギもバフォメットになります。攻撃力は2の（十字架の数−2）乗です。</p><div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 // ゲームオーバー：1枚のスクショで結果がわかるまとめ
-const BUILD = '2026-11-30 04:03';
+const BUILD = '2026-12-01 01:50';
 const RUNS_KEY = 'caprame-gridgrimoire-runs';
 function recordRun() { // 到達した悪魔の番号を記録（最高と直近10回）
   let r = { best: 0, last: [] };
