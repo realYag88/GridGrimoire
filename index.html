@@ -424,7 +424,7 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
   </div>
 </div>
 <div class="cut" id="cut" role="dialog" aria-live="polite"></div>
-<audio id="bgm" src="audio/bgm.mp3" loop preload="auto"></audio>
+<audio id="bgm" src="audio/bgm.mp3" preload="auto"></audio>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div id="sheetBody"></div></div>
 <script>
 {
@@ -1773,7 +1773,7 @@ function showBaph() {
   openSheet(`<h2>バフォメットが生まれた</h2><p class="sub">十字架の数が${st.sin}に達しました</p><p>破壊されたヤギが、バフォメットとして山札に戻りました。これ以降に破壊されたヤギもバフォメットになります。攻撃力は2の（十字架の数−2）乗（最大で2の20乗）で、盤面に出たら攻撃して消えます。</p><div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 // ゲームオーバー：1枚のスクショで結果がわかるまとめ
-const BUILD = '2026-12-02 10:50';
+const BUILD = '2026-12-03 00:32';
 const RUNS_KEY = 'caprame-gridgrimoire-runs';
 function recordRun() { // 到達した悪魔の番号を記録（最高と直近10回）
   let r = { best: 0, last: [] };
@@ -1851,6 +1851,10 @@ const applyHand = () => { $('main').classList.toggle('lefty', hand === 'left'); 
 let bgmOn = true, bgmVol = 0.4;
 try { bgmOn = localStorage.getItem('caprame-gridgrimoire-bgm') !== 'off'; const v = parseFloat(localStorage.getItem('caprame-gridgrimoire-vol')); if (v >= 0 && v <= 1) bgmVol = v; } catch (e) {}
 const bgm = $('bgm');
+// BGMはAとBを交互に流す
+const BGM_LIST = ['audio/bgm.mp3', 'audio/bgm_b.mp3'];
+let bgmIdx = 0;
+bgm.addEventListener('ended', () => { bgmIdx = (bgmIdx + 1) % BGM_LIST.length; bgm.src = BGM_LIST[bgmIdx]; bgm.volume = bgmVol; if (bgmOn) bgm.play().catch(() => {}); });
 const playBgm = () => { bgm.volume = bgmVol; if (bgmOn) bgm.play().catch(() => {}); else bgm.pause(); };
 // 効果音（Web Audio。たくさん同時に鳴らしても遅れないように、先に読み込んでおく）
 const SE_FILES = ['ui_tap', 'ui_open', 'summon', 'card_place', 'card_flip', 'relic_get', 'score_add', 'score_mul', 'chain', 'destroy', 'transform', 'hit', 'victory', 'demon_appear', 'game_over'];
@@ -1890,7 +1894,7 @@ $('cut').addEventListener('click', closeCut);
 $('hCont').addEventListener('click', () => { seInit(); playBgm(); hideHome(); if (ui.phase === 'relic') showRelics(); });
 $('hRules').addEventListener('click', showRules);
 $('hCredit').addEventListener('click', () => openSheet(`<h2>クレジット</h2>
-  <dl class="kv credit"><dt>BGM</dt><dd>Psychronic「Celtic Winds」<br><a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a></dd>
+  <dl class="kv credit"><dt>BGM</dt><dd>Psychronic「Celtic Winds」<br>vjgalaxy「Traditional Celtic Folk Music 02」<br><a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a></dd>
   <dt>効果音</dt><dd><a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a><br><a href="https://maou.audio/se/" target="_blank" rel="noopener">魔王魂</a><br><a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a></dd>
   <dt>フォント</dt><dd>Zen Antique・Zen Kaku Gothic New・Cinzel（<a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>）</dd></dl>
   <div class="row"><button class="chip" data-act="close">閉じる</button></div>`));
