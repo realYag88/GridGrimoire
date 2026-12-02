@@ -544,7 +544,7 @@ const DEFS = {
   k_baph: { name: 'バフォメット', color: 'K', rar: 'ex', noPool: true, atk: 1, text: '十字架の数が5以上のとき、破壊された白ヤギ・黒ヤギが変わる（永続の攻撃力を引き継ぐ）。攻撃力は2の（十字架の数−2）乗（最大で2の20乗）。盤面に出たら攻撃して自壊する。破壊・自壊しても十字架は増えない。自壊・破壊されると、25%で仔ヤギとして山札に戻る' },
   k10: { name: '九尾の狐', color: 'K', rar: 'r', atk: 4, text: '隣の呪いの札を、化け子狐に変化させる' },
   k_kit: { name: '化け子狐', color: 'K', rar: 'evo', noPool: true, atk: 2, text: '呪いの札として数える。盤面の呪いの札（化け子狐を除く）1枚につき1つ溜まり、自分が永続+3、九尾の狐が永続+5。5つ溜まると消滅する' },
-  k11: { name: '外法師', color: 'K', rar: 'r', atk: 1, text: '悪魔の最大HPの2%を加算' },
+  k11: { name: '外法師', color: 'K', rar: 'r', atk: 1, text: '悪魔の最大HPの1%を加算' },
   k13: { name: '丑の刻参り', color: 'K', rar: 'c', atk: 2, text: '出るたびに、自分以外のランダムな2枚を呪いの札に置き換える（ターンの終わりに消滅。元の札は山札に残る）' },
   k14: { name: '呪符', color: 'K', rar: 'c', atk: 1, text: '山札に呪いの札を2枚加える。盤面にいる間、呪いの札は攻撃力1として数える。自壊' },
   k15: { name: '藁人形', color: 'K', rar: 'c', atk: 2, text: '隣の呪いの札をすべて吸い取って破壊し、1枚につき永続+3。吸い取った呪いは最大5枚分まで溜まり、盤面にいる間はその数だけ呪いの札として数える。人形として数える' },
@@ -555,7 +555,7 @@ const DEFS = {
   k12: { name: '祟り巫女アミダレ', color: 'K', rar: 'ex', atk: 3, text: '盤面の呪いの札1枚につき、このターン黒すべての攻撃力×1.2', ver: 2 },
   k17: { name: '縛りの注連縄', color: 'K', rar: 'c', atk: 2, text: '隣の空白マス1つに、呪いの札を置く（ターンの終わりに消える）', ver: 2 },
   k20: { name: '冥王モルグ', color: 'K', rar: 'ex', atk: 5, text: 'このターン盤面で破壊された札1枚につき+10。さらに破壊された札1枚につき、このターンだけ空白マスに骸骨を出す', ver: 2 },
-  k22: { name: '黒山羊の司祭エド', color: 'K', rar: 'ex', atk: 3, text: '出るたびに、盤面のヤギ3匹につき十字架+1', ver: 2 },
+  k22: { name: '黒山羊の司祭エド', color: 'K', rar: 'ex', atk: 10, text: '出るたびに、盤面のヤギ3匹につき十字架+1。ヤギ1匹につき、攻撃力が永続×1.1', ver: 2 },
   k8: { name: '屍の王', color: 'K', rar: 'ex', atk: 1, text: 'このターン盤面で破壊された札1枚につき、攻撃力×3' },
 
   w0: { name: '白ヤギ', color: 'W', rar: 'base', atk: 5, text: '効果なし（十字架を持っていると、破壊されたときに数が溜まる）' },
@@ -574,7 +574,7 @@ const DEFS = {
   w14: { name: '妖精の輪', color: 'W', rar: 'r', atk: 2, text: '盤面の色の種類が5以上なら、このターン盤面の札すべての攻撃力+5' },
   w15: { name: '仔ヤギ', color: 'W', rar: 'c', atk: 2, text: '盤面に2回出ると白ヤギに育つ（永続の攻撃力は引き継ぐ）' },
   w10: { name: '聖女アリア', color: 'W', rar: 'ex', atk: 4, text: 'このターン、盤面の白は破壊されない', ver: 2 },
-  w12: { name: '白鹿の王ヌーベルド', color: 'W', rar: 'ex', atk: 4, text: '盤面の色の種類1つにつき、攻撃力×1.3（重ねて掛かる）', ver: 2 },
+  w12: { name: '白鹿の王ヌーベルド', color: 'W', rar: 'ex', atk: 10, text: '盤面の色の種類1つにつき、攻撃力が永続×1.1', ver: 2 },
   w5: { name: '虹の聖杯', color: 'W', rar: 'ex', atk: 1, text: '上下左右の隣の色の種類に応じて、攻撃力が永続で増える（2色で×1.3、3色で×1.6、4色で×2）' },
 
   n1: { name: '探検家', color: 'N', rar: 'c', atk: 2, text: '隣の遺跡を破壊し、その色のレアを1枚山札に加える' },
@@ -1170,7 +1170,8 @@ function playTurn(st) {
     if (b.c.def === 'r10') { b.add += 3 * reds; if (reds >= 8) { b.mul *= 2; b.tags.push('炎帝×2'); } }
     if (b.c.def === 'p15' && transCount) { b.add += 5 * transCount; b.tags.push(`変化${transCount}回`); }
     if (b.c.def === 'k20' && deadNow) b.add += 10 * deadNow;
-    if (b.c.def === 'w12' && kinds) { b.mul *= 1.3 ** kinds; b.tags.push(`${kinds}色×1.3`); }
+    if (b.c.def === 'w12' && kinds && !b.token) { const a = DEFS.w12.atk, m = 1.1 ** kinds; b.c.perm = Math.round((a + b.c.perm) * m) - a; b.tags.push(`${kinds}色 永続×${+m.toFixed(2)}`); }
+    if (b.c.def === 'k22' && !b.token) { const g = board.filter((o, j) => live(j) && ['w0', 'w15', 'k_goat', 'k_baph'].includes(o.c.def)).length; if (g) { const a = DEFS.k22.atk, m = 1.1 ** g; b.c.perm = Math.round((a + b.c.perm) * m) - a; b.tags.push(`ヤギ${g}匹 永続×${+m.toFixed(2)}`); } }
     if (b.c.def === 'k12' && curses && !amidare) { amidare = true; const m = 1.2 ** curses; board.forEach((o, j) => { if (live(j) && isColor(o.c, 'K')) { o.mul *= m; o.tags.push(`祟り×${+m.toFixed(2)}`); } }); }
     if (b.c.def === 'w14' && kinds >= 5) board.forEach((o, j) => { if (live(j) && o.c.def !== 'x1') { o.add += 5; o.tags.push('妖精の輪+5'); } });
   }
@@ -1195,7 +1196,7 @@ function playTurn(st) {
     }
     if (c.def === 'k1') b.add += destroyedCount;
     if (has(st, 'em' + col)) grow(b, 1);
-    if (c.def === 'k11') b.add += Math.ceil(st.demon.maxHp * 0.02);
+    if (c.def === 'k11') b.add += Math.ceil(st.demon.maxHp * 0.01);
     if (c.def === 'p13') b.add += Math.ceil(st.demon.hp * 0.04);
     if (c.def === 'w9') b.add += Math.ceil(st.demon.maxHp * 0.01 * goatsNow);
     if (c.def === 'r2' && neighbors(i).filter(j => live(j) && isColor(board[j].c, 'R')).length >= 2) b.mul *= 2;
@@ -1790,7 +1791,7 @@ function showBaph() {
   openSheet(`<h2>バフォメットが生まれた</h2><p class="sub">十字架の数が${st.sin}に達しました</p><p>破壊されたヤギが、バフォメットとして山札に戻りました。これ以降に破壊されたヤギもバフォメットになります。攻撃力は2の（十字架の数−2）乗（最大で2の20乗）で、盤面に出たら攻撃して消えます。</p><div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 // ゲームオーバー：1枚のスクショで結果がわかるまとめ
-const BUILD = '2026-12-03 01:53';
+const BUILD = '2026-12-03 02:59';
 const RUNS_KEY = 'caprame-gridgrimoire-runs';
 function recordRun() { // 到達した悪魔の番号を記録（最高と直近10回）
   let r = { best: 0, last: [] };
