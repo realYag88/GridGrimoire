@@ -466,11 +466,11 @@ function playTurn(st) {
       const from = snapC(board[j].c); board[j].c.def = 'w0'; board[j].c.color = null; fx.push({ t: 'trans', cell: j, src: i, from, to: snapC(board[j].c) }); board[j].tags.push('浄化'); log.push('浄化の精が呪いの札を白ヤギに変えた');
     }
     if (c.def === 'b6') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1') {
-      const from = snapC(board[j].c); board[j] = { c: inst('b_pl'), dead: false, token: true, add: 0, mul: 1, val: 0, tags: ['浄化'] };
+      const from = snapC(board[j].c); removeFromDeck(board[j].c); /* 呪いの札は山札から消える */ board[j] = { c: inst('b_pl'), dead: false, token: true, add: 0, mul: 1, val: 0, tags: ['浄化'] };
       fx.push({ t: 'trans', cell: j, src: i, from, to: snapC(board[j].c) }); log.push('浄めの泉が呪いの札をプランクトンに変えた');
     }
     if (c.def === 'b28') for (let j = 0; j < CELLS; j++) if (live(j) && board[j].c.def === 'x1') { // 引き潮
-      const from = snapC(board[j].c); board[j] = { c: inst('b_pl'), dead: false, token: true, add: 0, mul: 1, val: 0, tags: ['引き潮'] };
+      const from = snapC(board[j].c); removeFromDeck(board[j].c); /* 呪いの札は山札から消える */ board[j] = { c: inst('b_pl'), dead: false, token: true, add: 0, mul: 1, val: 0, tags: ['引き潮'] };
       fx.push({ t: 'trans', cell: j, src: i, from, to: snapC(board[j].c) }); log.push('引き潮が呪いの札をプランクトンに変えた');
     }
     if (c.def === 'b26') for (const j of neighbors(i)) if (live(j) && DEFS[board[j].c.def].rar === 'base' && !DEFS[board[j].c.def].prey && !board[j].prey) { // 満ち潮
