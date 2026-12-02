@@ -22,7 +22,7 @@ const DEFS = {
   r13: { name: '灰の卵', color: 'R', rar: 'c', atk: 1, text: '破壊されると不死鳥に変化する' },
   r10: { name: '炎帝イグナス', color: 'R', rar: 'nm', atk: 5, text: '盤面の赤1枚につき+3。盤面に赤が8枚以上なら攻撃力×2。炎帝軍の将', ver: 2 },
   r12: { name: '灰竜ヴァルカン', color: 'R', rar: 'nm', atk: 6, text: '隣の札を1枚燃やして破壊（赤以外・弱い札を優先）。破壊されると、このターン燃えた札の攻撃力の合計を永続で得て山札に戻る。灰燼竜団の将', ver: 2 },
-  r7: { name: '蒼炎の騎士', color: 'R', rar: 'ex', atk: 1, text: '隣に赤が2枚以上いれば攻撃力が永続×1.5。1枚以下だと1に戻る' },
+  r7: { name: '蒼炎の騎士', color: 'R', rar: 'ex', atk: 1, text: '隣に赤が2枚以上いれば攻撃力が永続×1.5。1枚以下だと1に戻る。赤の札に破壊されない' },
 
   b29: { name: '小エビ', color: 'B', rar: 'base', prey: true, atk: 5, text: '獲物', ver: 2 },
   b0: { name: 'タイニーフィッシュ', color: 'B', rar: 'c', prey: true, atk: 2, text: '獲物。盤面に3回出ても食べられなかったら、小魚に育つ（永続の攻撃力は引き継ぐ）', ver: 2 },
@@ -39,7 +39,7 @@ const DEFS = {
   b2: { name: 'シズルフェアリー', color: 'B', rar: 'c', atk: 3, text: '隣の空白マスすべてに、しずくを置く' },
   b6: { name: '浄めの泉', color: 'B', rar: 'c', atk: 3, text: '隣の呪いの札を、プランクトンに変える' },
   b25: { name: '潮の大渦', color: 'B', rar: 'r', atk: 3, text: '盤面の空白マスすべてに、プランクトンを置く' },
-  b9: { name: 'コバンザメ', color: 'B', rar: 'c', atk: 3, text: '隣の捕食者が獲物を食べるたびに、自分の攻撃力が永続+2' },
+  b9: { name: 'コバンザメ', color: 'B', rar: 'c', atk: 3, text: '隣に捕食者がいれば消滅し、その捕食者の攻撃力に自分の攻撃力を永続で足す' },
   b4: { name: '海の巫女', color: 'B', rar: 'r', atk: 4, text: '盤面の捕食者すべてが、このターン1匹多く食べる' },
   b3: { name: '大海蛇', color: 'B', rar: 'r', atk: 6, text: '隣の札1枚を、このターンだけ獲物にする（山札には元の札のまま残る）' },
   b10: { name: '回遊魚', color: 'B', rar: 'c', atk: 4, text: '次のカード選択の候補に、必ずレアが1枚入る' },
@@ -95,7 +95,7 @@ const DEFS = {
   p15: { name: '至高の錬金術師ヘルメス', color: 'P', rar: 'nm', atk: 4, text: 'このターン盤面で起きた変化1回につき+5。錬金結社アルケミスの将', ver: 2 },
   p17: { name: '星詠みの魔女エリン', color: 'P', rar: 'nm', atk: 3, text: '盤面に出たターンは、次のカード選択の候補+1、レア・禁忌が2倍出やすくなる。星詠みの魔女の将', ver: 2 },
   p14: { name: '操り糸', color: 'P', rar: 'c', atk: 2, text: '隣の人形を2体、空白マスに複製する（複製はターンの終わりに消滅）。自壊' },
-  p16: { name: 'ホムンクルス', color: 'P', rar: 'c', atk: 2, text: '盤面で変化が起きるたびに、自分の攻撃力が永続+1' },
+  p16: { name: 'ホムンクルス', color: 'P', rar: 'c', atk: 2, text: '盤面で変化が起きるたびに、自分の攻撃力が永続+2。段階が上がる変化（人形・賢者の石）なら永続+5' },
   p18: { name: '水晶教室の見習い', color: 'P', rar: 'c', atk: 2, text: '出るたびに、次のカード選択の再抽選+1（アイテムを使わずに引き直せる）' },
   p19: { name: '凶星', color: 'P', rar: 'r', atk: 1, text: '次のカード選択に禁忌が必ず1枚入る。自壊' },
 
@@ -432,9 +432,10 @@ function playTurn(st) {
   const gearX2 = board.some((b, j) => live(j) && b.c.def === 'y10');
 
   // 破壊・変化の共通処理
-  let turnKills = 0, baphNow = 0, transCount = 0; const transformed = [];
+  let turnKills = 0, baphNow = 0, transCount = 0, upCount = 0; const transformed = [];
   const removeFromDeck = c => { const k = st.deck.indexOf(c); if (k >= 0) st.deck.splice(k, 1); };
   const ravens = j => { for (const k of neighbors(j)) if (live(k) && board[k].c.def === 'k4') { board[k].c.perm += 3; board[k].tags.push('+3'); } };
+  const UP = { p0: 'p1', p1: 'p1b', p1b: 'p1c', p1c: 'p1d' };
   // 紫の変化：元の札を破壊し、新しい札に置き換える
   const transform = (j, to, why, src) => {
     const old = board[j].c, nw = inst(to);
@@ -442,6 +443,7 @@ function playTurn(st) {
     if (STONE[old.def]) nw.perm = Math.max(0, DEFS[old.def].atk + old.perm - DEFS[to].atk); // 賢者の石は攻撃力をそのまま引き継ぐ
     fx.push({ t: why === '孵化' || to === 'p8c' ? 'hatch' : 'trans', cell: j, src: src ?? j, from: snapC(old), to: snapC(nw) });
     if (!board[j].token) { removeFromDeck(old); st.deck.push(nw); transformed.push(old); }
+    if (UP[old.def] === to || STONE[old.def] === to) upCount++; // 段階が上がる変化（人形・賢者の石）
     board[j].c = nw; board[j].tags.push('変化'); turnKills++; transCount++; ravens(j);
     log.push(`${why}：${DEFS[old.def].name}を破壊して${DEFS[to].name}に置き換えた`);
   };
@@ -456,7 +458,6 @@ function playTurn(st) {
 
   // B: 変化
   const evoBonus = i => neighbors(i).filter(j => live(j) && board[j].c.def === 'p4').length * 0.2 + neighbors(i).filter(j => live(j) && board[j].c.def === 'p3').length * 0.1 + (has(st, 'pot') ? 0.15 : 0);
-  const UP = { p0: 'p1', p1: 'p1b', p1b: 'p1c', p1c: 'p1d' };
   const done = new Set();
   for (let i = 0; i < CELLS; i++) {
     if (!live(i)) continue; const c = board[i].c;
@@ -517,6 +518,17 @@ function playTurn(st) {
     }
   }
 
+  // コバンザメ：隣に捕食者がいれば消滅し、その捕食者の攻撃力に自分の攻撃力を永続で足す（一番上位の捕食者へ）
+  for (let i = 0; i < CELLS; i++) {
+    if (!live(i) || board[i].c.def !== 'b9') continue;
+    const host = neighbors(i).filter(j => live(j) && PRED[board[j].c.def]).sort((x, y) => PRED_ORDER.indexOf(board[x].c.def) - PRED_ORDER.indexOf(board[y].c.def))[0];
+    if (host === undefined) continue;
+    const me = board[i].c, g = DEFS.b9.atk + me.perm;
+    if (!board[i].token) removeFromDeck(me);
+    board[i].dead = true; board[i].tags.push('消滅'); fx.push({ t: 'vanish', cell: i, src: i });
+    if (!board[host].token) board[host].c.perm += g; board[host].tags.push('永続+' + g); fx.push({ t: 'up', cell: host, src: i });
+    log.push(`コバンザメが${DEFS[board[host].c.def].name}にくっついて消滅した（永続+${g}）`);
+  }
   // B2: 捕食（上位の捕食者から先に食べる。食べられた獲物は破壊の数に数えない）
   const isPrey = j => live(j) && (DEFS[board[j].c.def].prey || board[j].prey);
   const mikos = board.filter((b, k) => live(k) && b.c.def === 'b4').length;
@@ -534,7 +546,6 @@ function playTurn(st) {
       c.perm += g; eatenTotal++;
       if (!board[i].token) c.eat = (c.eat || 0) + 1;
       n++;
-      for (const k of neighbors(i)) if (live(k) && board[k].c.def === 'b9') { board[k].c.perm += 2; board[k].tags.push('永続+2'); }
     }
     if (pd === 'b5' && eatenTotal) { c.perm = Math.round((a + c.perm) * 1.2 ** eatenTotal) - a; board[i].tags.push(`永続×1.2の${eatenTotal}乗`); }
     if (n || pd === 'b5' && eatenTotal) { board[i].tags.push(`捕食${n}`); log.push(`${DEFS[pd].name}が獲物を${n}匹食べた（攻撃力${a + c.perm}）`); ate[i] = n; }
@@ -551,7 +562,9 @@ function playTurn(st) {
   let cur = -1; // 今処理している札（破壊の原因）
   let lastAtk = 0; // 直前に破壊した札の攻撃力
   const usedDog = new Set();
+  const redSafe = j => board[j].c.def === 'r7' && cur >= 0 && board[cur] && isColor(board[cur].c, 'R'); // 蒼炎の騎士は赤の札に破壊されない
   const kill = (j, why, noSub) => {
+    if (redSafe(j)) { lastAtk = 0; return j; }
     // 墓守の犬：隣の冥府の札の身代わりになる（1度だけ）
     if (DEFS[board[j].c.def].fac === '冥府' && board[j].c.def !== 'k21' && !board[j].token) {
       const dog = neighbors(j).find(k => live(k) && board[k].c.def === 'k21' && !usedDog.has(k) && !angelAt.has(k));
@@ -590,14 +603,14 @@ function playTurn(st) {
   for (let i = 0; i < CELLS; i++) {
     if (!live(i)) continue; const c = board[i].c; cur = i;
     if (c.def === 'r4') {
-      const nb = neighbors(i).filter(j => live(j) && !angelAt.has(j));
+      const nb = neighbors(i).filter(j => live(j) && !angelAt.has(j) && !redSafe(j));
       const byWeak = (a, b) => (board[b].c.def === 'x1') - (board[a].c.def === 'x1') || (DEFS[board[a].c.def].atk + board[a].c.perm) - (DEFS[board[b].c.def].atk + board[b].c.perm);
       const others = nb.filter(j => !isColor(board[j].c, 'R')).sort(byWeak), reds = nb.filter(j => isColor(board[j].c, 'R')).sort(byWeak);
       const tgt = others[0] ?? reds[0];
       if (tgt !== undefined) { kill(tgt, DEFS.r4.name); burnSum += lastAtk; const g = Math.max(1, lastAtk); c.perm += g; board[i].tags.push('永続+' + g); }
     }
     if (c.def === 'r12') { // 灰竜ヴァルカン：隣の札を1枚燃やす（お邪魔→赤以外の弱い札→弱い赤）
-      const nb = neighbors(i).filter(j => live(j) && !angelAt.has(j));
+      const nb = neighbors(i).filter(j => live(j) && !angelAt.has(j) && !redSafe(j));
       const byWeak = (a, b) => (board[b].c.def === 'x1') - (board[a].c.def === 'x1') || (DEFS[board[a].c.def].atk + board[a].c.perm) - (DEFS[board[b].c.def].atk + board[b].c.perm);
       const tgt = nb.filter(j => !isColor(board[j].c, 'R')).sort(byWeak)[0] ?? nb.filter(j => isColor(board[j].c, 'R')).sort(byWeak)[0];
       if (tgt !== undefined) { kill(tgt, DEFS.r12.name); burnSum += lastAtk; }
@@ -628,7 +641,7 @@ function playTurn(st) {
       if (t.length) { kill(t[0], '獣の人形', true); c.perm += lastAtk; }
     }
     if (c.def === 'r6') { // 隕石：お邪魔、次に攻撃力の低い札を狙う
-      const t = board.map((_, j) => j).filter(prot).sort((a, b) => (board[b].c.def === 'x1') - (board[a].c.def === 'x1') || atkOf(a) - atkOf(b));
+      const t = board.map((_, j) => j).filter(j => prot(j) && !redSafe(j)).sort((a, b) => (board[b].c.def === 'x1') - (board[a].c.def === 'x1') || atkOf(a) - atkOf(b));
       if (t.length) kill(t[0], '隕石');
       board[i].used = true;
     }
@@ -722,7 +735,7 @@ function playTurn(st) {
     if (c.def === 'r1') neighbors(i).forEach(j => { if (live(j) && isColor(board[j].c, 'R')) grow(board[j], 1); });
     if (c.def === 'r11') neighbors(i).forEach(j => { if (live(j) && isColor(board[j].c, 'R')) grow(board[j], 2); });
     if (c.def === 'w13') neighbors(i).forEach(j => { if (live(j) && board[j].c.def !== 'x1' && !isColor(board[j].c, 'W')) grow(board[j], 2); });
-    if (c.def === 'p16' && transCount) { grow(b, transCount); b.tags.push('永続+' + transCount); }
+    if (c.def === 'p16' && transCount) { const g = 2 * (transCount - upCount) + 5 * upCount; grow(b, g); b.tags.push('永続+' + g); }
     if (c.def === 'r5') board.forEach((o, j) => { if (live(j) && colorOf(o.c) === 'R') grow(o, 1); });
     if (c.def === 'w6') grow(b, goatsNow);
     if (c.def === 'k1') b.add += destroyedCount;
