@@ -111,7 +111,7 @@ const DEFS = {
   k7: { name: '死神', color: 'K', rar: 'r', atk: 4, text: '隣の札をすべて破壊し、破壊した札の攻撃力を合計してこのターン加算' },
   k9: { name: '黒山羊の儀式', color: 'K', rar: 'r', atk: 3, text: '盤面にいる間、白ヤギが破壊されるたびに黒ヤギ（攻撃力8）を山札に加える' },
   k_goat: { name: '黒ヤギ', color: 'K', rar: 'evo', atk: 8, text: '出るたびに、盤面の白ヤギ・黒ヤギすべての攻撃力を永続+2（黒山羊の儀式から生まれる。十字架を持っていると、破壊されたときに数が溜まる）' },
-  k_baph: { name: 'バフォメット', color: 'K', rar: 'ex', noPool: true, atk: 1, text: '十字架の数が5以上のとき、破壊されたヤギが変わる（ヤギの永続の攻撃力を引き継ぐ）。攻撃力は2の（十字架の数−2）乗。破壊されると十字架+1で、バフォメットのまま山札に戻る' },
+  k_baph: { name: 'バフォメット', color: 'K', rar: 'ex', noPool: true, atk: 1, text: '十字架の数が5以上のとき、破壊された白ヤギ・黒ヤギが変わる（永続の攻撃力を引き継ぐ）。攻撃力は2の（十字架の数−2）乗（最大で2の20乗）。盤面に出たら攻撃して自壊する。破壊・自壊しても十字架は増えない' },
   k10: { name: '呪い喰らいの狐', color: 'K', rar: 'r', atk: 4, text: '盤面の呪いの札をすべて食べて破壊し、1枚につき自分の攻撃力が永続+5' },
   k11: { name: '外法師', color: 'K', rar: 'r', atk: 1, text: '悪魔の最大HPの2%を加算' },
   k13: { name: '丑の刻参り', color: 'K', rar: 'c', atk: 2, text: '出るたびに、自分以外のランダムな2枚を呪いの札に置き換える（ターンの終わりに消滅。元の札は山札に残る）' },
@@ -127,7 +127,7 @@ const DEFS = {
   k22: { name: '黒山羊の司祭エド', color: 'K', rar: 'nm', atk: 3, text: '出るたびに、盤面のヤギ3匹につき十字架+1。山羊教団の将', ver: 2 },
   k8: { name: '屍の王', color: 'K', rar: 'ex', atk: 1, text: 'このターン盤面で破壊された札1枚につき、攻撃力×3' },
 
-  w0: { name: '白ヤギ', color: 'W', rar: 'base', atk: 5, text: '効果なし（十字架を持っていると、破壊されたときに数が溜まる）' },
+  w0: { name: '白ヤギ', color: 'W', rar: 'base', atk: 5, text: '盤面で白ヤギどうしが隣り合っていると、1組につきターンの終わりに仔ヤギを1枚山札に加える（1ターン最大2枚）。十字架を持っていると、破壊されたときに数が溜まる' },
   w_ruin: { name: '白い聖堂', color: 'W', rar: 'ruin', atk: 2, text: '出るたびに白のコモンを1枚山札に加える' },
   w1: { name: '浄化の精', color: 'W', rar: 'c', atk: 2, text: '隣のお邪魔カードを永続的に白ヤギに変える' },
   w2: { name: '守りの天使', color: 'W', rar: 'c', atk: 3, text: '隣のカードは破壊されない' },
@@ -209,7 +209,7 @@ const RELICS = [
   { id: 'compass', name: '星詠みの羅針盤', text: 'カード選択でレア・禁忌が2倍出やすくなる' },
   { id: 'fang', name: '悪魔の牙', text: '攻撃力10以上の札は×1.5' },
   { id: 'scale', name: '選別の天秤', text: 'カード選択で、カードを加える代わりに山札から1枚除去できる（アイテムは使わない）' },
-  { id: 'cross', name: '十字架', text: '所持してから白ヤギ・黒ヤギ・バフォメットが破壊されると数が溜まる。5体目以降に破壊されたヤギはバフォメットとして山札に戻る' },
+  { id: 'cross', name: '十字架', text: '所持してから白ヤギ・黒ヤギが破壊されると数が溜まる。数が5以上になってから破壊されたヤギは、バフォメットとして山札に戻る' },
   { id: 'curse', name: '呪い返し', text: '呪いの札が出るたびに、悪魔の最大HPの1%のダメージ' }
 ];
 
@@ -268,6 +268,8 @@ let TRANSCEND_MUL = 1.5, CRACKED_MUL = 3; // 超越者が錬金結社に掛け�
 const DOLLS = ['p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'];
 const CYCLE = { p1d: 'p1e', p1e: 'p1f', p1f: 'p1d' }; // 人形の最終形は3形態を循環する
 const SIN_GOAL = 5; // 十字架：この数以降に破壊されたヤギがバフォメットになる
+const BAPH_CAP = 2 ** 20; // バフォメットの攻撃力の上限
+const BREED_MAX = 2; // 白ヤギの繁殖：1ターンに加わる仔ヤギの上限
 function weightedPick(rng, list, rareMul = 1) {
   const w = d => d.rar === 'c' ? 3 : d.rar === 'ruin' ? 2 : d.rar === 'ex' || d.rar === 'nm' ? 0.7 * rareMul : rareMul;
   let t = list.reduce((s, d) => s + w(d), 0), x = rng() * t;
@@ -590,7 +592,6 @@ function playTurn(st) {
     log.push(`${why}が${DEFS[victim.def].name}を破壊`);
     ravens(j);
     const dd = victim.def;
-    if (dd === 'k_baph' && !board[j].token && has(st, 'cross')) { st.sin++; board[j].tags.push('十字架+1'); }
     if ((dd === 'w0' || dd === 'k_goat') && !board[j].token) {
       if (dd === 'w0' && onBoard('k9')) { st.deck.push(inst('k_goat')); log.push('黒山羊の儀式：黒ヤギが生まれた'); }
       if (has(st, 'cross')) {
@@ -707,7 +708,7 @@ function playTurn(st) {
       }
     }
     if (b.c.def === 'k_goat' && !b.token) board.forEach((o, j) => { if (live(j) && !o.token && (o.c.def === 'w0' || o.c.def === 'k_goat')) { o.c.perm += 2; o.tags.push('永続+2'); } });
-    if (b.c.def === 'k_baph') b.add += 2 ** Math.max(0, st.sin - 2) - 1;
+    if (b.c.def === 'k_baph') b.add += Math.min(2 ** Math.max(0, st.sin - 2), BAPH_CAP) - 1;
     if (b.c.def === 'p1d') b.add += 5 * dolls.length;
     if (b.c.def === 'r5' && !giantDone && reds >= 8) { giantDone = true; board.forEach((o, j) => { if (live(j) && colorOf(o.c) === 'R') { o.mul *= 1.5; o.tags.push('業火×1.5'); } }); }
     if (b.c.def === 'p1e') neighbors(i).forEach(j => { if (live(j)) { board[j].mul *= 1.5; board[j].tags.push('水晶×1.5'); } });
@@ -804,6 +805,13 @@ function playTurn(st) {
   // E: 後処理
   st.seers = board.reduce((n, b, i) => n + (live(i) ? countIn(b, 'p3') : 0), 0); // 占い師：このターンのカード選択でレアが出やすい
   for (const old of transformed) { st.grave.push(old); st.destroyed++; }
+  // 白ヤギの繁殖：隣り合う白ヤギ1組につき、仔ヤギを1枚山札に加える（1ターン最大2枚）
+  { let pairs = 0;
+    for (let i = 0; i < CELLS; i++) if (live(i) && !board[i].token && board[i].c.def === 'w0')
+      for (const j of neighbors(i)) if (j > i && live(j) && !board[j].token && board[j].c.def === 'w0') pairs++;
+    const n = Math.min(pairs, BREED_MAX);
+    if (n) { for (let k = 0; k < n; k++) st.deck.push(inst('w15')); log.push(`白ヤギが仔ヤギを${n}匹産んだ`); }
+  }
   for (let i = 0; i < CELLS; i++) {
     const b = board[i]; if (!b) continue; const c = b.c;
     if (b.dead) {
@@ -819,9 +827,8 @@ function playTurn(st) {
       } else if (c.def === 'r13') { // 灰の卵：破壊されると不死鳥に変わる
         removeFromDeck(c); st.grave.push(c); const nw = inst('r9'); nw.perm = 0; st.deck.push(nw);
         b.tags.push('孵化'); fx.push({ t: 'rebirth', post: true, cell: i, src: i }); log.push('灰の卵から不死鳥が生まれた');
-      } else if (c.def === 'k_baph') { // バフォメット：山札に残る
-        st.grave.push(Object.assign({}, c)); b.tags.push('復活'); fx.push({ t: 'rebirth', post: true, cell: i, src: i });
-        log.push('バフォメットは山札に戻った');
+      } else if (c.def === 'k_baph') { // バフォメット：破壊されたら山札から消える（十字架は増えない）
+        removeFromDeck(c); st.grave.push(c); log.push('バフォメットは消えた');
       } else { removeFromDeck(c); st.grave.push(c); }
       continue;
     }
@@ -855,6 +862,10 @@ function playTurn(st) {
     }
     if (c.def === 'p17') st.erin = true; // 星詠みの魔女エリン：次のカード選択に効く
     if (c.def === 'k22') { const g = board.filter((o, j) => live(j) && ['w0', 'w15', 'k_goat', 'k_baph'].includes(o.c.def)).length, n = Math.floor(g / 3); if (n) { st.sin += n; b.tags.push('十字架+' + n); log.push(`黒山羊の司祭エド：ヤギ${g}匹で十字架+${n}`); } }
+    if (c.def === 'k_baph') { // バフォメット：攻撃したら自壊して山札から消える（十字架は増えない）
+      removeFromDeck(c); st.grave.push(c); st.destroyed++; b.tags.push('自壊'); fx.push({ t: 'kill', post: true, cell: i, src: i });
+      log.push('バフォメットは役目を終えて消えた'); continue;
+    }
     if (c.def === 'w15') { // 仔ヤギ：2回出ると白ヤギに育つ
       c.seen = (c.seen || 0) + 1;
       if (c.seen >= 2) { const from = snapC(c); c.def = 'w0'; delete c.seen; fx.push({ t: 'trans', post: true, cell: i, src: i, from, to: snapC(c) }); b.tags.push('成長'); log.push('仔ヤギが白ヤギに育った'); continue; }
