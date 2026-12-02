@@ -20,8 +20,8 @@ const DEFS = {
   r6: { name: '隕石', color: 'R', rar: 'r', atk: 25, text: '盤面の1枚を破壊する（お邪魔・弱い札を優先）。自壊' },
   r11: { name: '炎の騎兵', color: 'R', rar: 'c', atk: 3, text: '出るたびに、隣の赤の攻撃力を永続+2' },
   r13: { name: '灰の卵', color: 'R', rar: 'c', atk: 1, text: '破壊されると不死鳥に変化する' },
-  r10: { name: '炎帝イグナス', color: 'R', rar: 'nm', atk: 5, text: '盤面の赤1枚につき+3。盤面に赤が8枚以上なら攻撃力×2。炎帝軍の将', ver: 2 },
-  r12: { name: '灰竜ヴァルカン', color: 'R', rar: 'nm', atk: 6, text: '隣の札を1枚燃やして破壊（赤以外・弱い札を優先）。破壊されると、このターン燃えた札の攻撃力の合計を永続で得て山札に戻る。灰燼竜団の将', ver: 2 },
+  r10: { name: '炎帝イグナス', color: 'R', rar: 'ex', atk: 5, text: '盤面の赤1枚につき+3。盤面に赤が8枚以上なら攻撃力×2', ver: 2 },
+  r12: { name: '灰竜ヴァルカン', color: 'R', rar: 'ex', atk: 6, text: '隣の札を1枚燃やして破壊（赤以外・弱い札を優先）。破壊されると、このターン燃えた札の攻撃力の合計を永続で得て山札に戻る', ver: 2 },
   r7: { name: '蒼炎の騎士', color: 'R', rar: 'ex', atk: 1, text: '隣に赤が2枚以上いれば攻撃力が永続×1.5。1枚以下だと1に戻る。赤の札に破壊されない' },
 
   b29: { name: '小エビ', color: 'B', rar: 'base', prey: true, atk: 5, text: '獲物', ver: 2 },
@@ -58,8 +58,8 @@ const DEFS = {
 
   y_cond: { name: '伝導体', color: 'Y', rar: 'base', noPool: true, atk: 0, text: '放電中の黄。攻撃力0で連鎖をつなぐだけ。盤面に2回出ると元の札に戻る' },
   y6: { name: '避雷針', color: 'Y', rar: 'c', atk: 3, text: '隣の呪いの札を吸い取って消し、1枚につき自分のいる連鎖の黄すべての攻撃力を永続+1。隣の放電中の札をすぐ元に戻す' },
-  y7: { name: '雷王ヴォルグ', color: 'Y', rar: 'nm', atk: 5, text: '自分のいる連鎖の倍率を2段階上げる。自分は過負荷にならない。雷鳴軍の将', ver: 2 },
-  y10: { name: '機関長ギアハルト', color: 'Y', rar: 'nm', atk: 5, text: '出るたびに、盤面の蒸気釜すべての圧力+1。このターンの放出は×2。蒸機工房の将', ver: 2 },
+  y7: { name: '雷王ヴォルグ', color: 'Y', rar: 'ex', atk: 5, text: '自分のいる連鎖の倍率を2段階上げる。自分は過負荷にならない', ver: 2 },
+  y10: { name: '機関長ギアハルト', color: 'Y', rar: 'ex', atk: 5, text: '出るたびに、盤面の蒸気釜すべての圧力+1。このターンの放出は×2', ver: 2 },
   y11: { name: '蒸気機関', color: 'Y', rar: 'c', kw: ['機械'], atk: 4, text: '積む圧力に記録する攻撃力が2倍', ver: 2 },
   y12: { name: '歯車職人', color: 'Y', rar: 'c', atk: 2, text: '空白マスに歯車を2枚置く（蒸気釜の隣を優先）', ver: 2 },
   y_gear: { name: '歯車', color: 'Y', rar: 'tok', atk: 1, text: '蒸気釜の隣にあると、その釜の圧力+1', ver: 2 },
@@ -82,7 +82,7 @@ const DEFS = {
   p4: { name: '魔女', color: 'P', rar: 'r', atk: 4, text: '隣の紫の変化確率+20%' },
   p5: { name: '賢者', color: 'P', rar: 'r', atk: 3, text: '出るたびに隣の紫を1段階強い札に変化させる（キノコ→泥→鉄→金→魂。魂・水晶・獣の人形は次の形態へ）' },
 
-  p9: { name: '人形使い', color: 'P', rar: 'r', atk: 3, text: '盤面の人形（泥・鉄・金・魂・水晶・獣）1体につき、すべての人形の攻撃力+3。さらに出るたびに、盤面の人形すべての攻撃力を人形の数だけ永続で増やす' },
+  p9: { name: '人形使い', color: 'P', rar: 'r', atk: 3, text: '盤面の人形（泥・鉄・金・魂・水晶・獣・藁人形）1体につき、すべての人形の攻撃力+3。さらに出るたびに、盤面の人形すべての攻撃力を人形の数だけ永続で増やす' },
   p10: { name: '傀儡師', color: 'P', rar: 'ex', atk: 1, text: '盤面の人形の数をnとして、すべての人形の攻撃力×n' },
   p11: { name: '土くれ職人', color: 'P', rar: 'c', atk: 2, text: '出るたびに泥人形を1枚山札に加える' },
   p12: { name: '錬成釜', color: 'P', rar: 'c', atk: 3, text: '隣の呪いの札をすべて泥人形に変化させる。自壊' },
@@ -92,8 +92,8 @@ const DEFS = {
   p8: { name: '賢者の石', color: 'P', rar: 'ex', atk: 2, text: '出るたびに攻撃力が永続×2。30%で自壊する。自壊・破壊されると、ひび割れた賢者の石に変化する（攻撃力は引き継ぐ）' },
   p8b: { name: 'ひび割れた賢者の石', color: 'P', rar: 'ex', noPool: true, atk: 5, text: '出るたびに攻撃力が永続×3。25%で自壊する。自壊・破壊されると、超越者に変化する（攻撃力は引き継ぐ）' },
   p8c: { name: '超越者', color: 'P', rar: 'ex', noPool: true, atk: 10, text: '錬金結社アルケミスの切り札。出るたびに、盤面の錬金結社アルケミスの札すべて（自分を含む）の攻撃力を永続×1.5。10%で自壊する' },
-  p15: { name: '至高の錬金術師ヘルメス', color: 'P', rar: 'nm', atk: 4, text: 'このターン盤面で起きた変化1回につき+5。錬金結社アルケミスの将', ver: 2 },
-  p17: { name: '星詠みの魔女エリン', color: 'P', rar: 'nm', atk: 3, text: '盤面に出たターンは、次のカード選択の候補+1、レア・禁忌が2倍出やすくなる。星詠みの魔女の将', ver: 2 },
+  p15: { name: '至高の錬金術師ヘルメス', color: 'P', rar: 'ex', atk: 4, text: 'このターン盤面で起きた変化1回につき+5', ver: 2 },
+  p17: { name: '星詠みの魔女エリン', color: 'P', rar: 'ex', atk: 3, text: '盤面に出たターンは、次のカード選択の候補+1、レア・禁忌が2倍出やすくなる', ver: 2 },
   p14: { name: '操り糸', color: 'P', rar: 'c', atk: 2, text: '隣の人形を2体、空白マスに複製する（複製はターンの終わりに消滅）。自壊' },
   p16: { name: 'ホムンクルス', color: 'P', rar: 'c', atk: 2, text: '盤面で変化が起きるたびに、自分の攻撃力が永続+2。段階が上がる変化（人形・賢者の石）なら永続+5' },
   p18: { name: '水晶教室の見習い', color: 'P', rar: 'c', atk: 2, text: '出るたびに、次のカード選択の再抽選+1（アイテムを使わずに引き直せる）' },
@@ -111,23 +111,23 @@ const DEFS = {
   k7: { name: '死神', color: 'K', rar: 'r', atk: 4, text: '隣の札をすべて破壊し、破壊した札の攻撃力を合計してこのターン加算' },
   k9: { name: '黒山羊の儀式', color: 'K', rar: 'r', atk: 3, text: '盤面にいる間、白ヤギが破壊されるたびに黒ヤギ（攻撃力8）を山札に加える' },
   k_goat: { name: '黒ヤギ', color: 'K', rar: 'evo', atk: 8, text: '出るたびに、盤面の白ヤギ・黒ヤギすべての攻撃力を永続+2（黒山羊の儀式から生まれる。十字架を持っていると、破壊されたときに数が溜まる）' },
-  k_baph: { name: 'バフォメット', color: 'K', rar: 'ex', noPool: true, atk: 1, text: '十字架の数が5以上のとき、破壊された白ヤギ・黒ヤギが変わる（永続の攻撃力を引き継ぐ）。攻撃力は2の（十字架の数−2）乗（最大で2の20乗）。盤面に出たら攻撃して自壊する。破壊・自壊しても十字架は増えない' },
+  k_baph: { name: 'バフォメット', color: 'K', rar: 'ex', noPool: true, atk: 1, text: '十字架の数が5以上のとき、破壊された白ヤギ・黒ヤギが変わる（永続の攻撃力を引き継ぐ）。攻撃力は2の（十字架の数−2）乗（最大で2の20乗）。盤面に出たら攻撃して自壊する。破壊・自壊しても十字架は増えない。自壊・破壊されると、25%で仔ヤギとして山札に戻る' },
   k10: { name: '呪い喰らいの狐', color: 'K', rar: 'r', atk: 4, text: '盤面の呪いの札をすべて食べて破壊し、1枚につき自分の攻撃力が永続+5' },
   k11: { name: '外法師', color: 'K', rar: 'r', atk: 1, text: '悪魔の最大HPの2%を加算' },
   k13: { name: '丑の刻参り', color: 'K', rar: 'c', atk: 2, text: '出るたびに、自分以外のランダムな2枚を呪いの札に置き換える（ターンの終わりに消滅。元の札は山札に残る）' },
   k14: { name: '呪符', color: 'K', rar: 'c', atk: 1, text: '山札に呪いの札を2枚加える。盤面にいる間、呪いの札は攻撃力1として数える。自壊' },
-  k15: { name: '藁人形', color: 'K', rar: 'c', atk: 2, text: '隣の呪いの札を1枚吸い取って破壊し、自分の攻撃力が永続+3' },
+  k15: { name: '藁人形', color: 'K', rar: 'c', atk: 2, text: '隣の呪いの札をすべて吸い取って破壊し、1枚につき永続+3。吸い取った呪いは最大5枚分まで溜まり、盤面にいる間はその数だけ呪いの札として数える。人形として数える' },
   k16: { name: '怨霊', color: 'K', rar: 'c', atk: 2, text: '盤面の呪いの札1枚につき+4' },
   k18: { name: '呪詛返しの鏡', color: 'K', rar: 'r', atk: 1, text: '盤面の呪いの札をすべて破壊し、1枚につき悪魔の最大HPの3%を加算する。自壊' },
   k19: { name: '祟り神', color: 'K', rar: 'ex', atk: 10, text: '盤面に呪いの札が5枚以上あるターンは、攻撃力が永続×1.3' },
   k21: { name: '墓守の犬', color: 'K', rar: 'c', atk: 3, text: '隣の冥府の札が破壊されるとき、1度だけ代わりに自分が破壊される' },
-  k12: { name: '祟り巫女アミダレ', color: 'K', rar: 'nm', atk: 3, text: '盤面の呪いの札1枚につき、このターン黒すべての攻撃力×1.2。丑三つ衆の将', ver: 2 },
+  k12: { name: '祟り巫女アミダレ', color: 'K', rar: 'ex', atk: 3, text: '盤面の呪いの札1枚につき、このターン黒すべての攻撃力×1.2', ver: 2 },
   k17: { name: '縛りの注連縄', color: 'K', rar: 'c', atk: 2, text: '隣の空白マス1つに、呪いの札を置く（ターンの終わりに消える）', ver: 2 },
-  k20: { name: '冥王モルグ', color: 'K', rar: 'nm', atk: 5, text: 'このターン盤面で破壊された札1枚につき+10。さらに破壊された札1枚につき、このターンだけ空白マスに骸骨を出す。冥府の将', ver: 2 },
-  k22: { name: '黒山羊の司祭エド', color: 'K', rar: 'nm', atk: 3, text: '出るたびに、盤面のヤギ3匹につき十字架+1。山羊教団の将', ver: 2 },
+  k20: { name: '冥王モルグ', color: 'K', rar: 'ex', atk: 5, text: 'このターン盤面で破壊された札1枚につき+10。さらに破壊された札1枚につき、このターンだけ空白マスに骸骨を出す', ver: 2 },
+  k22: { name: '黒山羊の司祭エド', color: 'K', rar: 'ex', atk: 3, text: '出るたびに、盤面のヤギ3匹につき十字架+1', ver: 2 },
   k8: { name: '屍の王', color: 'K', rar: 'ex', atk: 1, text: 'このターン盤面で破壊された札1枚につき、攻撃力×3' },
 
-  w0: { name: '白ヤギ', color: 'W', rar: 'base', atk: 5, text: '盤面で白ヤギどうしが隣り合っていると、1組につきターンの終わりに仔ヤギを1枚山札に加える（1ターン最大2枚）。十字架を持っていると、破壊されたときに数が溜まる' },
+  w0: { name: '白ヤギ', color: 'W', rar: 'base', atk: 5, text: '効果なし（十字架を持っていると、破壊されたときに数が溜まる）' },
   w_ruin: { name: '白い聖堂', color: 'W', rar: 'ruin', atk: 2, text: '出るたびに白のコモンを1枚山札に加える' },
   w1: { name: '浄化の精', color: 'W', rar: 'c', atk: 2, text: '隣のお邪魔カードを永続的に白ヤギに変える' },
   w2: { name: '守りの天使', color: 'W', rar: 'c', atk: 3, text: '隣のカードは破壊されない' },
@@ -142,8 +142,8 @@ const DEFS = {
   w13: { name: 'グリフォン', color: 'W', rar: 'c', atk: 3, text: '出るたびに、隣の白以外の札の攻撃力を永続+2' },
   w14: { name: '妖精の輪', color: 'W', rar: 'r', atk: 2, text: '盤面の色の種類が5以上なら、このターン盤面の札すべての攻撃力+5' },
   w15: { name: '仔ヤギ', color: 'W', rar: 'c', atk: 2, text: '盤面に2回出ると白ヤギに育つ（永続の攻撃力は引き継ぐ）' },
-  w10: { name: '聖女アリア', color: 'W', rar: 'nm', atk: 4, text: 'このターン、盤面の白は破壊されない。翼盾の騎士団の将', ver: 2 },
-  w12: { name: '白鹿の王ヌーベルド', color: 'W', rar: 'nm', atk: 4, text: '盤面の色の種類1つにつき、攻撃力×1.3（重ねて掛かる）。幻獣の森の将', ver: 2 },
+  w10: { name: '聖女アリア', color: 'W', rar: 'ex', atk: 4, text: 'このターン、盤面の白は破壊されない', ver: 2 },
+  w12: { name: '白鹿の王ヌーベルド', color: 'W', rar: 'ex', atk: 4, text: '盤面の色の種類1つにつき、攻撃力×1.3（重ねて掛かる）', ver: 2 },
   w5: { name: '虹の聖杯', color: 'W', rar: 'ex', atk: 1, text: '上下左右の隣の色の種類に応じて、攻撃力が永続で増える（2色で×1.3、3色で×1.6、4色で×2）' },
 
   n1: { name: '探検家', color: 'N', rar: 'c', atk: 2, text: '隣の遺跡を破壊し、その色のレアを1枚山札に加える' },
@@ -265,11 +265,12 @@ function poolFor(filter, st) { const ban = new Set((st && st.banned) || []); ret
 // 賢者の石：壊れると次の段階に変わる（超越者は壊れると消える）
 const STONE = { p8: 'p8b', p8b: 'p8c' };
 let TRANSCEND_MUL = 1.5, CRACKED_MUL = 3; // 超越者が錬金結社に掛ける倍率・ひび割れた賢者の石の倍率（ボットで調整）
-const DOLLS = ['p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'];
+const DOLLS = ['p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'k15']; // 藁人形も人形として数える（変化・賢者・獣の人形の対象ではない）
 const CYCLE = { p1d: 'p1e', p1e: 'p1f', p1f: 'p1d' }; // 人形の最終形は3形態を循環する
 const SIN_GOAL = 5; // 十字架：この数以降に破壊されたヤギがバフォメットになる
 const BAPH_CAP = 2 ** 20; // バフォメットの攻撃力の上限
-const BREED_MAX = 2; // 白ヤギの繁殖：1ターンに加わる仔ヤギの上限
+const REBIRTH = 0.25; // バフォメットが仔ヤギに転生する確率
+const STRAW_MAX = 5; // 藁人形が溜められる呪いの数
 function weightedPick(rng, list, rareMul = 1) {
   const w = d => d.rar === 'c' ? 3 : d.rar === 'ruin' ? 2 : d.rar === 'ex' || d.rar === 'nm' ? 0.7 * rareMul : rareMul;
   let t = list.reduce((s, d) => s + w(d), 0), x = rng() * t;
@@ -278,10 +279,8 @@ function weightedPick(rng, list, rareMul = 1) {
 }
 // レア・禁忌の出やすさ：星詠みの羅針盤×2、遺跡の地図×1.5、そのターンに出た占い師1枚につき×1.5
 function rareMulOf(st) { return (has(st, 'compass') ? 2 : 1) * (has(st, 'chart') ? 1.5 : 1) * 1.5 ** (st.seers || 0) * (st.erin ? 2 : 1); }
-// ネームド（将）：山札に1枚でもあると、カード選択に出ない
-const hasNamed = st => st.deck.some(c => DEFS[c.def].rar === 'nm');
 function offerCards(st) {
-  const n = (has(st, 'eye') ? 4 : 3) + (st.erin ? 1 : 0), out = [], nmOk = !hasNamed(st), all = poolFor(d => nmOk || d.rar !== 'nm', st), mul = rareMulOf(st);
+  const n = (has(st, 'eye') ? 4 : 3) + (st.erin ? 1 : 0), out = [], all = poolFor(() => true, st), mul = rareMulOf(st);
   // 回遊魚：必ずレアを1枚入れる
   if (st.rareNext > 0) { const rp = all.filter(d => d.rar === 'r'); if (rp.length) out.push(pick(st.rng, rp).id); }
   // 凶星：必ず禁忌を1枚入れる
@@ -347,7 +346,7 @@ function playTurn(st) {
   const empties = () => board.map((b, i) => b ? -1 : i).filter(i => i >= 0);
   const D = i => DEFS[board[i].c.def];
   // 演出用の出来事（起きた順）。t: spawn/trans/hatch/up/color/kill/fail/rebirth/vanish
-  const fx = [], snapC = c => ({ def: c.def, color: c.color, perm: c.perm, press: c.press ? c.press.slice() : undefined });
+  const fx = [], snapC = c => ({ def: c.def, color: c.color, perm: c.perm, press: c.press ? c.press.slice() : undefined, stored: c.stored });
 
   // A0: 丑の刻参り：自分以外のランダムな2枚を、このターンだけ呪いの札に置き換える（元の札は山札に残る）
   for (let i = 0; i < CELLS; i++) {
@@ -381,7 +380,7 @@ function playTurn(st) {
       const dl = neighbors(i).filter(j => live(j) && !board[j].token && DOLLS.includes(board[j].c.def)).sort((a, b) => (DEFS[board[b].c.def].atk + board[b].c.perm) - (DEFS[board[a].c.def].atk + board[a].c.perm));
       for (const k of dl.slice(0, 2)) {
         const e = empties(); if (!e.length) break;
-        const src = board[k].c, j = pick(rng, e), copy = Object.assign(inst(src.def), { perm: src.perm });
+        const src = board[k].c, j = pick(rng, e), copy = Object.assign(inst(src.def), { perm: src.perm, stored: src.stored });
         board[j] = { c: copy, dead: false, token: true, add: 0, mul: 1, val: 0, tags: ['複製'] };
         fx.push({ t: 'spawn', cell: j, src: i, to: snapC(copy) });
         log.push(`操り糸が${DEFS[src.def].name}を複製した`); board[i].used = true;
@@ -632,7 +631,15 @@ function playTurn(st) {
     }
     if (c.def === 'y6') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) { kill(j, '避雷針', true); log[log.length - 1] = '避雷針が呪いの札を吸い取った'; board[i].absorb = (board[i].absorb || 0) + 1; }
     if (c.def === 'k10') for (let j = 0; j < CELLS; j++) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) { kill(j, '呪い喰らいの狐', true); c.perm += 5; }
-    if (c.def === 'k15') { const j = neighbors(i).find(j => live(j) && board[j].c.def === 'x1' && !angelAt.has(j)); if (j !== undefined) { kill(j, '藁人形', true); log[log.length - 1] = '藁人形が呪いの札を吸い取った'; c.perm += 3; board[i].tags.push('永続+3'); } }
+    if (c.def === 'k15') { // 藁人形：隣の呪いの札をすべて吸い取る（最大5枚分まで溜まる）
+      let n = 0;
+      for (const j of neighbors(i)) {
+        if ((c.stored || 0) >= STRAW_MAX) break;
+        if (!live(j) || board[j].c.def !== 'x1' || angelAt.has(j)) continue;
+        kill(j, '藁人形', true); log[log.length - 1] = '藁人形が呪いの札を吸い取った'; c.stored = (c.stored || 0) + 1; c.perm += 3; n++;
+      }
+      if (n) board[i].tags.push('永続+' + 3 * n, '呪い' + c.stored);
+    }
     if (c.def === 'k18') {
       let n = 0; for (let j = 0; j < CELLS; j++) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) { kill(j, '呪詛返しの鏡', true); n++; }
       if (n) { board[i].add += Math.ceil(st.demon.maxHp * 0.03 * n); board[i].tags.push(`呪詛返し${n}枚`); board[i].used = true; }
@@ -683,7 +690,8 @@ function playTurn(st) {
   let giantDone = false;
   const school = board.filter((b, i) => live(i) && b.c.def === 'b20').length;
   const dolls = board.map((b, i) => i).filter(i => live(i) && DOLLS.includes(board[i].c.def));
-  const curses = board.filter((b, i) => live(i) && b.c.def === 'x1').length;
+  // 盤面の呪いの数：呪いの札＋藁人形に溜まった呪い
+  const curses = board.filter((b, i) => live(i) && b.c.def === 'x1').length + board.reduce((n, b, i) => n + (live(i) && b.c.def === 'k15' ? Math.min(STRAW_MAX, b.c.stored || 0) : 0), 0);
   const kinds = new Set(board.filter((b, i) => live(i) && !b.pot && b.c.def !== 'x1').map(b => colorOf(b.c))).size;
   const guarded = board.filter((b, i) => live(i) && !b.pot && angelAt.has(i)).length;
   let amidare = false;
@@ -805,13 +813,6 @@ function playTurn(st) {
   // E: 後処理
   st.seers = board.reduce((n, b, i) => n + (live(i) ? countIn(b, 'p3') : 0), 0); // 占い師：このターンのカード選択でレアが出やすい
   for (const old of transformed) { st.grave.push(old); st.destroyed++; }
-  // 白ヤギの繁殖：隣り合う白ヤギ1組につき、仔ヤギを1枚山札に加える（1ターン最大2枚）
-  { let pairs = 0;
-    for (let i = 0; i < CELLS; i++) if (live(i) && !board[i].token && board[i].c.def === 'w0')
-      for (const j of neighbors(i)) if (j > i && live(j) && !board[j].token && board[j].c.def === 'w0') pairs++;
-    const n = Math.min(pairs, BREED_MAX);
-    if (n) { for (let k = 0; k < n; k++) st.deck.push(inst('w15')); log.push(`白ヤギが仔ヤギを${n}匹産んだ`); }
-  }
   for (let i = 0; i < CELLS; i++) {
     const b = board[i]; if (!b) continue; const c = b.c;
     if (b.dead) {
@@ -829,6 +830,7 @@ function playTurn(st) {
         b.tags.push('孵化'); fx.push({ t: 'rebirth', post: true, cell: i, src: i }); log.push('灰の卵から不死鳥が生まれた');
       } else if (c.def === 'k_baph') { // バフォメット：破壊されたら山札から消える（十字架は増えない）
         removeFromDeck(c); st.grave.push(c); log.push('バフォメットは消えた');
+        if (rng() < REBIRTH) { st.deck.push(inst('w15')); log.push('バフォメットが仔ヤギに転生した'); }
       } else { removeFromDeck(c); st.grave.push(c); }
       continue;
     }
@@ -864,7 +866,9 @@ function playTurn(st) {
     if (c.def === 'k22') { const g = board.filter((o, j) => live(j) && ['w0', 'w15', 'k_goat', 'k_baph'].includes(o.c.def)).length, n = Math.floor(g / 3); if (n) { st.sin += n; b.tags.push('十字架+' + n); log.push(`黒山羊の司祭エド：ヤギ${g}匹で十字架+${n}`); } }
     if (c.def === 'k_baph') { // バフォメット：攻撃したら自壊して山札から消える（十字架は増えない）
       removeFromDeck(c); st.grave.push(c); st.destroyed++; b.tags.push('自壊'); fx.push({ t: 'kill', post: true, cell: i, src: i });
-      log.push('バフォメットは役目を終えて消えた'); continue;
+      log.push('バフォメットは役目を終えて消えた');
+      if (rng() < REBIRTH) { st.deck.push(inst('w15')); log.push('バフォメットが仔ヤギに転生した'); }
+      continue;
     }
     if (c.def === 'w15') { // 仔ヤギ：2回出ると白ヤギに育つ
       c.seen = (c.seen || 0) + 1;

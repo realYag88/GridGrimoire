@@ -491,7 +491,7 @@ function tileHTML(c, b, extra, delay) {
   const badge = dual ? `<span class="g dual" style="--c2:var(--Y);--ic:#fff">${iconSvg(col)}</span>` : `<span class="g" style="--ic:${ic}">${iconSvg(col)}</span>`;
   const P = PRED[c.def];
   const pips = (n, on) => `<span class="skb"><span class="pp">${Array.from({ length: n }, (_, k) => `<b class="${k < on ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`;
-  const sk = c.press ? pips(5, Math.min(5, c.press.length)) : b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
+  const sk = c.press ? pips(5, Math.min(5, c.press.length)) : c.def === 'k15' && c.stored ? pips(5, Math.min(5, c.stored)) : b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
   return `<div class="${cls.join(' ')}" aria-label="${esc(d.name)}" style="--c:var(--${col});--t:${t}${delay != null ? ';--d:' + delay + 'ms' : ''}">${face}<i class="fr"></i>${badge}${val}${sk}${STARS[d.rar] ? `<span class="st ${d.rar}">${STARS[d.rar]}</span>` : ''}</div>`;
 }
 const STARS = { c: '★', r: '★★', ex: '★★★', nm: '将' };
@@ -533,7 +533,7 @@ function renderTop() {
 const slotAttr = i => `<div tabindex="0" data-i="${i}" data-slot="${i}" class`;
 // 演出前の見た目：変化・出現の前の状態に戻す
 function startViews(res) {
-  const view = res.board.map(b => b ? { def: b.c.def, color: b.c.color, perm: b.c.perm } : null);
+  const view = res.board.map(b => b ? { def: b.c.def, color: b.c.color, perm: b.c.perm, stored: b.c.stored } : null);
   const all = res.fx || [];
   for (let k = all.length - 1; k >= 0; k--) { const e = all[k]; if (e.t === 'spawn') view[e.cell] = null; else if (e.from) view[e.cell] = e.from; }
   return view;
@@ -722,6 +722,7 @@ function playAnim(res, prevHp, done) {
     // 束の枚数を最終の状態にそろえる（合体で減った分など）
     res.board.forEach((b, i) => { const el = slot(i); if (!b || !el || !el.dataset.i) return; const n = b.stack ? b.stack.length : 1;
       if (b.pot) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.press.length) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); if (b.released) el.classList.add('gone'); return; }
+      if (b.c.def === 'k15' && b.c.stored && !b.dead) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.stored) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); return; } // 藁人形：溜めた呪いの目盛り
       el.querySelector('.skb')?.remove(); el.classList.toggle('stacked', n > 1);
       if (n > 1) el.insertAdjacentHTML('beforeend', stackBand(b.stack)); });
     anim = null; $('go').disabled = false; done();
@@ -770,7 +771,7 @@ function showTile(i) {
   const b = ui.res.board[i], c = b.c, d = DEFS[c.def];
   openSheet(`${ART.has(c.def) ? artTag(c.def, 'bigart') : tileHTML(c, null, 'bigtile')}<h2>${esc(d.name)}${c.orig ? `（放電中の${esc(DEFS[c.orig].name)}・あと${c.disc || 0}回）` : ''}</h2><p class="sub">${COLOR[colorOf(c)].n}${c.color ? '（変色）' : ''}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}</p><p style="margin:0">${effHTML(d)}</p>
   ${b.stack && b.stack.length > 1 ? `<p class="sub" style="margin-top:8px">重なっている札：${esc(Object.entries(b.stack.reduce((m, x) => (m[DEFS[x.def].name] = (m[DEFS[x.def].name] || 0) + 1, m), {})).map(([n, k]) => `${n}×${k}`).join('、'))}（攻撃力の合計 ${b.base ?? ''}）</p>` : ''}
-  <dl class="kv"><dt>攻撃力</dt><dd>${d.atk}${c.perm ? ` ＋永続${c.perm}` : ''}</dd><dt>このターン</dt><dd>${b.dead ? '破壊・消滅' : `加算+${b.add} 倍率×${b.mul} → ${b.val}`}</dd>${b.tags.length ? `<dt>出来事</dt><dd>${esc(b.tags.join('、'))}</dd>` : ''}</dl>
+  <dl class="kv"><dt>攻撃力</dt><dd>${d.atk}${c.perm ? ` ＋永続${c.perm}` : ''}</dd>${c.def === 'k15' ? `<dt>溜めた呪い</dt><dd>${Math.min(5, c.stored || 0)} / 5</dd>` : ''}<dt>このターン</dt><dd>${b.dead ? '破壊・消滅' : `加算+${b.add} 倍率×${b.mul} → ${b.val}`}</dd>${b.tags.length ? `<dt>出来事</dt><dd>${esc(b.tags.join('、'))}</dd>` : ''}</dl>
   <div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 function showRules() {
@@ -778,8 +779,7 @@ function showRules() {
   <p>1. 召喚すると、カードが山札から4×5の盤面にランダムに並び、攻撃力の合計が悪魔へのダメージになる。（山札が21枚以上なら、20枚がランダムに選ばれる。）</p>
   <p>2. 悪魔ごとに5ターン以内にHPを削り切れなければゲームオーバー。悪魔を倒すとレリック（永続効果を持つアイテム）を1つ獲得できる。</p>
   <p>3. 毎ターン終了時、ランダムに選ばれる3枚から1枚を山札に加えられる。BANボタンから悪魔ごとに1回、カードをそれ以降出現しないようにできる。</p>
-  <p>4. ネームド（将）は各陣営の切り札。山札に1枚あるあいだは、ほかのネームドは選択肢に出ない。</p>
-  <p>5. 機械の札が出ると、攻撃力を記録した圧力が蒸気釜に積まれる。蒸気釜はターンをまたいで盤面に残り、圧力5つで放出して記録の合計×5のダメージになる。</p></div>
+  <p>4. 機械の札が出ると、攻撃力を記録した圧力が蒸気釜に積まれる。蒸気釜はターンをまたいで盤面に残り、圧力5つで放出して記録の合計×5のダメージになる。</p></div>
   <div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 
