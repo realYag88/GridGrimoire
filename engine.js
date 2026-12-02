@@ -112,7 +112,8 @@ const DEFS = {
   k9: { name: '黒山羊の儀式', color: 'K', rar: 'r', atk: 3, text: '盤面にいる間、白ヤギが破壊されるたびに黒ヤギ（攻撃力8）を山札に加える' },
   k_goat: { name: '黒ヤギ', color: 'K', rar: 'evo', atk: 8, text: '出るたびに、盤面の白ヤギ・黒ヤギすべての攻撃力を永続+2（黒山羊の儀式から生まれる。十字架を持っていると、破壊されたときに数が溜まる）' },
   k_baph: { name: 'バフォメット', color: 'K', rar: 'ex', noPool: true, atk: 1, text: '十字架の数が5以上のとき、破壊された白ヤギ・黒ヤギが変わる（永続の攻撃力を引き継ぐ）。攻撃力は2の（十字架の数−2）乗（最大で2の20乗）。盤面に出たら攻撃して自壊する。破壊・自壊しても十字架は増えない。自壊・破壊されると、25%で仔ヤギとして山札に戻る' },
-  k10: { name: '呪い喰らいの狐', color: 'K', rar: 'r', atk: 4, text: '盤面の呪いの札をすべて食べて破壊し、1枚につき自分の攻撃力が永続+5' },
+  k10: { name: '九尾の狐', color: 'K', rar: 'r', atk: 4, text: '隣の呪いの札を、化け子狐に変化させる' },
+  k_kit: { name: '化け子狐', color: 'K', rar: 'evo', noPool: true, atk: 2, text: '呪いの札として数える。盤面の呪いの札（化け子狐を除く）1枚につき1つ溜まり、自分が永続+3、九尾の狐が永続+5。5つ溜まると消滅する' },
   k11: { name: '外法師', color: 'K', rar: 'r', atk: 1, text: '悪魔の最大HPの2%を加算' },
   k13: { name: '丑の刻参り', color: 'K', rar: 'c', atk: 2, text: '出るたびに、自分以外のランダムな2枚を呪いの札に置き換える（ターンの終わりに消滅。元の札は山札に残る）' },
   k14: { name: '呪符', color: 'K', rar: 'c', atk: 1, text: '山札に呪いの札を2枚加える。盤面にいる間、呪いの札は攻撃力1として数える。自壊' },
@@ -169,7 +170,7 @@ const FACTION = {
   錬金結社アルケミス: ['p_ruin', 'p2', 'p12', 'p7', 'p13', 'p6', 'p8', 'p8b', 'p8c', 'p16', 'p15'],
   星詠みの魔女: ['p3', 'p4', 'p18', 'p19', 'p17'],
   冥府: ['k0', 'k_ruin', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k21', 'k20'],
-  丑三つ衆: ['k10', 'k11', 'k13', 'k14', 'k15', 'k16', 'k18', 'k19', 'k12', 'k17'],
+  丑三つ衆: ['k10', 'k_kit', 'k11', 'k13', 'k14', 'k15', 'k16', 'k18', 'k19', 'k12', 'k17'],
   山羊教団: ['k9', 'k_goat', 'k_baph', 'w0', 'w6', 'w9', 'w15', 'k22'],
   翼盾の騎士団: ['w_ruin', 'w1', 'w2', 'w7', 'w8', 'w11', 'w10'],
   幻獣の森: ['w3', 'w4', 'w5', 'w13', 'w14', 'w12'],
@@ -271,6 +272,7 @@ const SIN_GOAL = 5; // 十字架：この数以降に破壊されたヤギがバ
 const BAPH_CAP = 2 ** 20; // バフォメットの攻撃力の上限
 const REBIRTH = 0.25; // バフォメットが仔ヤギに転生する確率
 const STRAW_MAX = 5; // 藁人形が溜められる呪いの数
+const KIT_MAX = 5; // 化け子狐が消滅するまでに溜める数
 function weightedPick(rng, list, rareMul = 1) {
   const w = d => d.rar === 'c' ? 3 : d.rar === 'ruin' ? 2 : d.rar === 'ex' || d.rar === 'nm' ? 0.7 * rareMul : rareMul;
   let t = list.reduce((s, d) => s + w(d), 0), x = rng() * t;
@@ -465,6 +467,12 @@ function playTurn(st) {
     if (c.def === 'w1') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1') {
       const from = snapC(board[j].c); board[j].c.def = 'w0'; board[j].c.color = null; fx.push({ t: 'trans', cell: j, src: i, from, to: snapC(board[j].c) }); board[j].tags.push('浄化'); log.push('浄化の精が呪いの札を白ヤギに変えた');
     }
+    if (c.def === 'k10') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1') { // 九尾の狐：隣の呪いの札を化け子狐に変える（破壊ではない）
+      const from = snapC(board[j].c);
+      if (board[j].token) { const nw = inst('k_kit'); st.deck.push(nw); board[j] = { c: nw, dead: false, token: false, add: 0, mul: 1, val: 0, tags: [] }; } // 丑の刻参り・注連縄の呪い：新しく山札に加える
+      else { board[j].c.def = 'k_kit'; board[j].c.color = null; board[j].c.perm = 0; } // 山札の呪いの札：そのまま化け子狐になる
+      fx.push({ t: 'trans', cell: j, src: i, from, to: snapC(board[j].c) }); board[j].tags.push('化け'); log.push('九尾の狐が呪いの札を化け子狐に変えた');
+    }
     if (c.def === 'b6') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1') {
       const from = snapC(board[j].c); removeFromDeck(board[j].c); /* 呪いの札は山札から消える */ board[j] = { c: inst('b_pl'), dead: false, token: true, add: 0, mul: 1, val: 0, tags: ['浄化'] };
       fx.push({ t: 'trans', cell: j, src: i, from, to: snapC(board[j].c) }); log.push('浄めの泉が呪いの札をプランクトンに変えた');
@@ -630,7 +638,6 @@ function playTurn(st) {
       for (const k of neighbors(i)) if (live(k) && !board[k].token && isColor(board[k].c, 'R')) { board[k].c.perm += 3; board[k].tags.push('永続+3'); }
     }
     if (c.def === 'y6') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) { kill(j, '避雷針', true); log[log.length - 1] = '避雷針が呪いの札を吸い取った'; board[i].absorb = (board[i].absorb || 0) + 1; }
-    if (c.def === 'k10') for (let j = 0; j < CELLS; j++) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) { kill(j, '呪い喰らいの狐', true); c.perm += 5; }
     if (c.def === 'k15') { // 藁人形：隣の呪いの札をすべて吸い取る（最大5枚分まで溜まる）
       let n = 0;
       for (const j of neighbors(i)) {
@@ -690,8 +697,9 @@ function playTurn(st) {
   let giantDone = false;
   const school = board.filter((b, i) => live(i) && b.c.def === 'b20').length;
   const dolls = board.map((b, i) => i).filter(i => live(i) && DOLLS.includes(board[i].c.def));
-  // 盤面の呪いの数：呪いの札＋藁人形に溜まった呪い
-  const curses = board.filter((b, i) => live(i) && b.c.def === 'x1').length + board.reduce((n, b, i) => n + (live(i) && b.c.def === 'k15' ? Math.min(STRAW_MAX, b.c.stored || 0) : 0), 0);
+  // 盤面の呪いの数：呪いの札＋藁人形に溜まった呪い＋化け子狐
+  const realCurses = board.filter((b, i) => live(i) && b.c.def === 'x1').length + board.reduce((n, b, i) => n + (live(i) && b.c.def === 'k15' ? Math.min(STRAW_MAX, b.c.stored || 0) : 0), 0);
+  const curses = realCurses + board.filter((b, i) => live(i) && b.c.def === 'k_kit').length;
   const kinds = new Set(board.filter((b, i) => live(i) && !b.pot && b.c.def !== 'x1').map(b => colorOf(b.c))).size;
   const guarded = board.filter((b, i) => live(i) && !b.pot && angelAt.has(i)).length;
   let amidare = false;
@@ -747,6 +755,14 @@ function playTurn(st) {
     if (c.def === 'p16' && transCount) { const g = 2 * (transCount - upCount) + 5 * upCount; grow(b, g); b.tags.push('永続+' + g); }
     if (c.def === 'r5') board.forEach((o, j) => { if (live(j) && colorOf(o.c) === 'R') grow(o, 1); });
     if (c.def === 'w6') grow(b, goatsNow);
+    if (c.def === 'k_kit' && !b.token) { // 化け子狐：盤面の呪い（化け子狐を除く）1つにつき溜まり、自分と九尾の狐が育つ
+      const n = Math.min(KIT_MAX - (c.stored || 0), realCurses);
+      if (n > 0) {
+        c.stored = (c.stored || 0) + n; grow(b, 3 * n); b.tags.push('永続+' + 3 * n, '溜め' + c.stored);
+        board.forEach((o, j) => { if (live(j) && o.c.def === 'k10' && !o.token) { grow(o, 5 * n); o.tags.push('永続+' + 5 * n); fx.push({ t: 'up', cell: j, src: i }); } });
+        log.push(`化け子狐が呪いを${n}つ溜めた（${c.stored} / ${KIT_MAX}）`);
+      }
+    }
     if (c.def === 'k1') b.add += destroyedCount;
     if (has(st, 'em' + col)) grow(b, 1);
     if (c.def === 'k11') b.add += Math.ceil(st.demon.maxHp * 0.02);
@@ -892,6 +908,7 @@ function playTurn(st) {
       log.push(`${DEFS[c.def].name}は自壊した`); continue;
     }
     if (c.def === 'x1') { removeFromDeck(c); b.tags.push('消滅'); fx.push({ t: 'vanish', post: true, cell: i, src: i }); }
+    if (c.def === 'k_kit' && (c.stored || 0) >= KIT_MAX) { removeFromDeck(c); b.tags.push('消滅'); fx.push({ t: 'vanish', post: true, cell: i, src: i }); log.push('化け子狐は呪いを溜めきって消えた'); }
   }
 
   // 成長：捕食者が決まった数を食べたら、次の札に変化する（攻撃力は引き継ぐ。変化なので破壊の数に数える）
