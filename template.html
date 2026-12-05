@@ -742,7 +742,7 @@ function showOffers() {
     return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : d.rar === 'nm' ? '<span class="exl">ネームド</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)} <small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}</small></b><span>${effHTML(d)}</span></div></button>`;
   }).join('');
   const sub = ban ? 'BANする札を選んでください。BANした札は今後出なくなります。このターンはカードをもらえません'
-    : `山札 ${st.deck.length}枚${rareMulOf(st) > 1 ? `・レアが出やすい（×${+rareMulOf(st).toFixed(2)}）` : ''}${st.rareNext > 0 ? '・回遊魚がレアを連れてきた' : ''}${st.exNext > 0 ? '・凶星が禁忌を呼んだ' : ''}`;
+    : `山札 ${st.deck.length}枚${rareMulOf(st) > 1 ? `・レアが出やすい（×${fl1(rareMulOf(st))}）` : ''}${st.rareNext > 0 ? '・回遊魚がレアを連れてきた' : ''}${st.exNext > 0 ? '・凶星が禁忌を呼んだ' : ''}`;
   openSheet(`<h2>${ban ? '札をBANする' : '魔物を1体加える'}</h2><p class="sub">${sub}</p><div class="offers${ui.offers.length > 3 ? ' many' : ''}">${n}</div>
   <div class="row acts">${ban ? '<button class="chip" data-act="banOff">やめる</button>'
     : `<button class="chip" data-act="skip">加えない</button><button class="chip" data-act="rerollC" ${st.items.reroll || st.freeReroll ? '' : 'disabled'}>再抽選 ${st.freeReroll ? `無料${st.freeReroll}＋` : ''}${st.items.reroll}</button>
@@ -827,7 +827,7 @@ function summonTurn() {
   });
 }
 function showBaph() {
-  openSheet(`<h2>バフォメットが生まれた</h2><p class="sub">十字架の数が${st.sin}に達しました</p><p>破壊されたヤギが、バフォメットとして山札に戻りました。これ以降に破壊されたヤギもバフォメットになります。攻撃力は2の（十字架の数−2）乗（最大で2の20乗）で、盤面に出たら攻撃して消えます。</p><div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
+  openSheet(`<h2>バフォメットが生まれた</h2><p class="sub">十字架の数が${st.sin}に達しました</p><p>破壊されたヤギが、バフォメットとして山札に戻りました。これ以降に破壊されたヤギもバフォメットになります。攻撃力は2の（十字架の数）乗（最大で2の24乗）で、盤面に出たら攻撃して消えます。</p><div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 // ゲームオーバー：1枚のスクショで結果がわかるまとめ
 const BUILD = '/*__BUILD__*/';
