@@ -207,6 +207,7 @@ body.has-bg::before{content:"";position:fixed;inset:0;z-index:-1;background:var(
 .tile.ruin{border:0;--fr:repeating-linear-gradient(135deg,#a9ad94 0 4px,#5f6350 4px 8px)}
 .tile.sd .fr::after{box-shadow:inset 0 0 0 1px rgba(0,0,0,.55);outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-5px}
 .kw{color:#ff5b5b;font-weight:700;margin-right:.5em}
+.tg{display:inline-block;margin-left:5px;padding:0 5px;border:1px solid #8a6d36;border-radius:4px;color:var(--gold);font:700 11px/16px "Zen Kaku Gothic New",sans-serif;vertical-align:1px;white-space:nowrap}
 .gw{color:var(--gold)}
 .tile.evo{--fr:linear-gradient(160deg,#efe2ff,#9a74d6 40%,#4a2f75 70%,#d9c4ff)}
 .tile.xk{--fr:linear-gradient(160deg,#c02a3a,#3a0610 60%,#8a1525)}
@@ -740,7 +741,7 @@ function showOffers() {
   if (fresh) ui.offers.forEach((id, k) => se('card_flip', 120 + k * 220));
   const n = ui.offers.map((id, k) => {
     const d = DEFS[id], rc = d.rar === 'ex' ? ' r-ex' : d.rar === 'nm' ? ' r-nm' : d.rar === 'r' ? ' r-r' : '';
-    return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : d.rar === 'nm' ? '<span class="exl">ネームド</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)} <small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}</small></b><span>${effHTML(d)}</span></div></button>`;
+    return `<button class="offer${rc}${ban ? ' banning' : ''}${fresh ? ' reveal' : ''}" style="--od:${k * 220}ms" ${ban ? 'data-ban' : 'data-take'}="${id}">${fresh ? BACK : ''}${d.rar === 'ex' ? '<span class="exl">禁忌</span>' : d.rar === 'nm' ? '<span class="exl">ネームド</span>' : ''}${ART.has(id) ? artTag(id, 'thumb') : tileHTML({ def: id, color: null, perm: 0 })}<div><b>${esc(d.name)} <small>${COLOR[d.color].n}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}・攻撃力${d.atk}${tagHTML(d)}</small></b><span>${effHTML(d)}</span></div></button>`;
   }).join('');
   const sub = ban ? 'BANする札を選んでください。BANした札は今後出なくなります。このターンはカードをもらえません'
     : `山札 ${st.deck.length}枚${rareMulOf(st) > 1 ? `・レアが出やすい（×${fl1(rareMulOf(st))}）` : ''}${st.rareNext > 0 ? '・回遊魚がレアを連れてきた' : ''}${st.exNext > 0 ? '・凶星が禁忌を呼んだ' : ''}`;
@@ -767,10 +768,12 @@ function showDeck(removing, purge) {
   openSheet(`<h2>${removing ? '除去するカード' : '山札'}</h2><p class="sub">${sub}</p><div class="deck" data-mode="${purge ? 'purge' : removing ? 'rm' : 'view'}">${rows}</div><div class="row">${purge ? '<button class="chip" data-act="backOffers">戻る</button>' : '<button class="chip" data-act="close">閉じる</button>'}</div>`);
 }
 // 効果文：能力の言葉（捕食・自壊・消滅・連鎖）を先頭に赤、文中の破壊・変化・永続を金色で出す
+// タグ（人形・獲物・機械・ヤギ・呪い）を小さな札で出す
+const tagHTML = d => (d.tags || []).map(t => `<span class="tg">${esc(t)}</span>`).join('');
 const effHTML = d => (d.kw || []).map(w => `<b class="kw">${w}</b>`).join('') + esc(d.text).replace(/(破壊|変化|永続)/g, '<span class="gw">$1</span>');
 function showTile(i) {
   const b = ui.res.board[i], c = b.c, d = DEFS[c.def];
-  openSheet(`${ART.has(c.def) ? artTag(c.def, 'bigart') : tileHTML(c, null, 'bigtile')}<h2>${esc(d.name)}${c.orig ? `（放電中の${esc(DEFS[c.orig].name)}・あと${c.disc || 0}回）` : ''}</h2><p class="sub">${COLOR[colorOf(c)].n}${c.color ? '（変色）' : ''}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}</p><p style="margin:0">${effHTML(d)}</p>
+  openSheet(`${ART.has(c.def) ? artTag(c.def, 'bigart') : tileHTML(c, null, 'bigtile')}<h2>${esc(d.name)}${c.orig ? `（放電中の${esc(DEFS[c.orig].name)}・あと${c.disc || 0}回）` : ''}</h2><p class="sub">${COLOR[colorOf(c)].n}${c.color ? '（変色）' : ''}・${d.fac ? esc(d.fac) + '・' : ''}${RAR[d.rar]}${tagHTML(d)}</p><p style="margin:0">${effHTML(d)}</p>
   ${b.stack && b.stack.length > 1 ? `<p class="sub" style="margin-top:8px">重なっている札：${esc(Object.entries(b.stack.reduce((m, x) => (m[DEFS[x.def].name] = (m[DEFS[x.def].name] || 0) + 1, m), {})).map(([n, k]) => `${n}×${k}`).join('、'))}（攻撃力の合計 ${b.base ?? ''}）</p>` : ''}
   <dl class="kv"><dt>攻撃力</dt><dd>${d.atk}${c.perm ? ` ＋永続${c.perm}` : ''}</dd>${c.def === 'k15' || c.def === 'k_kit' ? `<dt>溜めた呪い</dt><dd>${Math.min(5, c.stored || 0)} / 5</dd>` : ''}<dt>このターン</dt><dd>${b.dead ? '破壊・消滅' : `加算+${b.add} 倍率×${b.mul} → ${b.val}`}</dd>${b.tags.length ? `<dt>出来事</dt><dd>${esc(b.tags.join('、'))}</dd>` : ''}</dl>
   <div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
