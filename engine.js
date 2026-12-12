@@ -98,6 +98,8 @@ const DEFS = {
   p16: { name: 'ホムンクルス', color: 'P', rar: 'c', atk: 2, text: '盤面で変化が起きるたびに、自分の攻撃力が永続+2。段階が上がる変化（人形・賢者の石）なら永続+5' },
   p18: { name: '水晶教室の見習い', color: 'P', rar: 'c', atk: 2, text: '出るたびに、次のカード選択の再抽選+1（アイテムを使わずに引き直せる）' },
   p19: { name: '凶星', color: 'P', rar: 'r', atk: 1, text: '次のカード選択に禁忌が必ず1枚入る。自壊' },
+  p20: { name: '糸切りのファントッチ', color: 'P', rar: 'ex', atk: 3, text: '山札にミゼリコルドがいなければ、空きマスにミゼリコルドを出す（空きマスがなければ、隣で一番弱い人形をミゼリコルドに変化させる）。盤面の人形すべての変化確率+10%', ver: 2 },
+  p20b: { name: 'ミゼリコルド', color: 'P', rar: 'evo', noPool: true, atk: 10, text: '隣で一番強い魂の人形を破壊し、その攻撃力を足してから永続×1.3。破壊した魂の人形は泥人形として山札に戻る。5体仕留めたターンの終わりに自壊する', ver: 2 },
 
   k0: { name: '骸骨', color: 'K', rar: 'base', atk: 5, text: '効果なし' },
   k_ruin: { name: '古い墓地', color: 'K', rar: 'ruin', atk: 2, text: '出るたびに黒のコモンを1枚山札に加える' },
@@ -166,7 +168,7 @@ const FACTION = {
   海淵軍: ['b29', 'b0', 'b20', 'b21', 'b22', 'b23', 'b24', 'b5', 'b9', 'b10', 'b27'],
   雷鳴軍: ['y0', 'y1', 'y2', 'y3', 'y4', 'y5', 'y_cond', 'y8', 'y9', 'y7'],
   蒸機工房: ['y_ruin', 'y6', 'y10', 'y11', 'y12', 'y_gear', 'y13', 'y14', 'y15', 'y_pot'],
-  パペイティア: ['p0', 'p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'p5', 'p9', 'p10', 'p11', 'p14'],
+  パペイティア: ['p0', 'p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'p5', 'p9', 'p10', 'p11', 'p14', 'p20', 'p20b'],
   錬金結社アルケミス: ['p_ruin', 'p2', 'p12', 'p7', 'p13', 'p6', 'p8', 'p8b', 'p8c', 'p16', 'p15'],
   星詠みの魔女: ['p3', 'p4', 'p18', 'p19', 'p17'],
   冥府: ['k0', 'k_ruin', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k21', 'k20'],
@@ -349,7 +351,7 @@ function playTurn(st) {
   const empties = () => board.map((b, i) => b ? -1 : i).filter(i => i >= 0);
   const D = i => DEFS[board[i].c.def];
   // 演出用の出来事（起きた順）。t: spawn/trans/hatch/up/color/kill/fail/rebirth/vanish
-  const fx = [], snapC = c => ({ def: c.def, color: c.color, perm: c.perm, press: c.press ? c.press.slice() : undefined, stored: c.stored });
+  const fx = [], snapC = c => ({ def: c.def, color: c.color, perm: c.perm, press: c.press ? c.press.slice() : undefined, stored: c.stored, kills: c.kills });
 
   // A0: 丑の刻参り：自分以外のランダムな2枚を、このターンだけ呪いの札に置き換える（元の札は山札に残る）
   for (let i = 0; i < CELLS; i++) {
@@ -496,6 +498,22 @@ function playTurn(st) {
     if (CONV[c.def]) for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1') {
       const from = snapC(board[j].c); board[j].c.def = CONV[c.def]; board[j].c.color = null; fx.push({ t: 'trans', cell: j, src: i, from, to: snapC(board[j].c) }); board[j].tags.push('浄化'); log.push(`${DEFS[c.def].name}が呪いの札を${DEFS[CONV[c.def]].name}に変えた`);
     }
+    if (c.def === 'p20' && !board[i].token && !st.deck.some(x => x.def === 'p20b')) { // 糸切りのファントッチ：ミゼリコルドを出す（山札に1体まで）
+      const e = empties();
+      if (e.length) {
+        const j = pick(rng, e), nw = inst('p20b'); st.deck.push(nw);
+        board[j] = { c: nw, dead: false, token: false, add: 0, mul: 1, val: 0, tags: ['出現'] };
+        fx.push({ t: 'spawn', keep: true, cell: j, src: i, to: snapC(nw) });
+        log.push('糸切りのファントッチがミゼリコルドを放った');
+      } else {
+        const dl = neighbors(i).filter(j => live(j) && DOLLS.includes(board[j].c.def)).sort((a, b) => (DEFS[board[a].c.def].atk + board[a].c.perm) - (DEFS[board[b].c.def].atk + board[b].c.perm));
+        if (dl.length) {
+          const j = dl[0], tok = board[j].token;
+          transform(j, 'p20b', '糸切りのファントッチ', i); board[j].c.perm = 0; done.add(j);
+          if (tok) { st.deck.push(board[j].c); board[j].token = false; } // 複製から作ったミゼリコルドも山札に入れる
+        } else log.push('糸切りのファントッチ：空きマスも隣の人形もなく不発');
+      }
+    }
     if (c.def === 'p12') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1') { transform(j, 'p1', '錬成釜', i); board[i].used = true; }
     if (c.def === 'p5') for (const j of neighbors(i)) if (live(j) && (UP[board[j].c.def] || CYCLE[board[j].c.def]) && !board[j].token) {
       transform(j, UP[board[j].c.def] || CYCLE[board[j].c.def], '賢者', i); done.add(j);
@@ -505,7 +523,8 @@ function playTurn(st) {
     if (!live(i) || done.has(i)) continue; const c = board[i].c;
     if ((c.def === 'p1' || c.def === 'p1b' || c.def === 'p1c' || CYCLE[c.def]) && !board[i].token) {
       const p = ({ p1: 0.3, p1b: 0.2, p1c: 0.15 })[c.def] ?? 0.3;
-      if (rng() < p + 0.1 * c.fails + evoBonus(i)) transform(i, UP[c.def] || CYCLE[c.def], '変化');
+      const fant = 0.1 * board.filter((o, k) => live(k) && o.c.def === 'p20').length; // 糸切りのファントッチ：人形の変化確率+10%
+      if (rng() < p + 0.1 * c.fails + evoBonus(i) + fant) transform(i, UP[c.def] || CYCLE[c.def], '変化');
       else c.fails++;
     } else if (c.def === 'p8' || c.def === 'p8b' || c.def === 'p8c') {
       const self = { p8: 0.3, p8b: 0.25, p8c: 0.1 }[c.def] + (STONE[c.def] ? evoBonus(i) : 0);
@@ -663,6 +682,18 @@ function playTurn(st) {
     if (c.def === 'k18') {
       let n = 0; for (let j = 0; j < CELLS; j++) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) { kill(j, '呪詛返しの鏡', true); n++; }
       if (n) { board[i].add += Math.ceil(st.demon.maxHp * 0.03 * n); board[i].tags.push(`呪詛返し${n}枚`); board[i].used = true; }
+    }
+    if (c.def === 'p20b') { // ミゼリコルド：隣で一番強い魂の人形を仕留める
+      const t = neighbors(i).filter(j => prot(j) && board[j].c.def === 'p1d').sort((a, b) => atkOf(b) - atkOf(a));
+      if (t.length) {
+        const j = t[0], tok = board[j].token;
+        kill(j, 'ミゼリコルド', true);
+        const a = DEFS.p20b.atk; c.perm = Math.round((a + c.perm + lastAtk) * 1.3) - a; c.kills = (c.kills || 0) + 1;
+        board[i].tags.push(`仕留めた${c.kills}体目`, '永続×1.3');
+        fx.push({ t: 'up', cell: i, src: i });
+        if (!tok) { st.deck.push(inst('p1')); log.push('仕留められた魂の人形は泥人形として山札に戻った'); }
+        log.push(`ミゼリコルドが魂の人形を仕留めた（${c.kills}体目・攻撃力${a + c.perm}）`);
+      }
     }
     if (c.def === 'p1f') { // 獣の人形：隣の泥・鉄・金の人形だけを食べる
       const t = neighbors(i).filter(j => prot(j) && ['p1', 'p1b', 'p1c'].includes(board[j].c.def)).sort((a, b) => atkOf(a) - atkOf(b));
@@ -884,6 +915,10 @@ function playTurn(st) {
       if (!b.stack || !b.stack.length) continue;
     }
     if (c.def === 'k2') { removeFromDeck(c); st.grave.push(c); st.destroyed++; st.deck.push(inst('k0'), inst('k0')); b.tags.push('自壊'); fx.push({ t: 'kill', post: true, cell: i, src: i }); log.push('腐肉の塊が自壊して骸骨2枚になった'); }
+    if (c.def === 'p20b' && (c.kills || 0) >= 5) { // ミゼリコルド：5体仕留めたら、攻撃のあと自壊する
+      removeFromDeck(c); st.grave.push(c); st.destroyed++; b.tags.push('自壊'); fx.push({ t: 'kill', post: true, cell: i, src: i });
+      log.push('ミゼリコルドは5体を仕留め、役目を終えて自壊した'); continue;
+    }
     if (c.def === 'p11') { st.deck.push(inst('p1')); log.push('土くれ職人が泥人形を作った'); }
     if (c.def === 'k14') { st.deck.push(inst('x1'), inst('x1')); log.push('呪符：山札に呪いの札を2枚加えた'); b.used = true; }
     if (c.def === 'p18') { st.freeReroll = (st.freeReroll || 0) + 1; log.push(DEFS.p18.name + '：次のカード選択の再抽選+1'); }

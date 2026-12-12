@@ -528,6 +528,8 @@ const DEFS = {
   p16: { name: 'ホムンクルス', color: 'P', rar: 'c', atk: 2, text: '盤面で変化が起きるたびに、自分の攻撃力が永続+2。段階が上がる変化（人形・賢者の石）なら永続+5' },
   p18: { name: '水晶教室の見習い', color: 'P', rar: 'c', atk: 2, text: '出るたびに、次のカード選択の再抽選+1（アイテムを使わずに引き直せる）' },
   p19: { name: '凶星', color: 'P', rar: 'r', atk: 1, text: '次のカード選択に禁忌が必ず1枚入る。自壊' },
+  p20: { name: '糸切りのファントッチ', color: 'P', rar: 'ex', atk: 3, text: '山札にミゼリコルドがいなければ、空きマスにミゼリコルドを出す（空きマスがなければ、隣で一番弱い人形をミゼリコルドに変化させる）。盤面の人形すべての変化確率+10%', ver: 2 },
+  p20b: { name: 'ミゼリコルド', color: 'P', rar: 'evo', noPool: true, atk: 10, text: '隣で一番強い魂の人形を破壊し、その攻撃力を足してから永続×1.3。破壊した魂の人形は泥人形として山札に戻る。5体仕留めたターンの終わりに自壊する', ver: 2 },
 
   k0: { name: '骸骨', color: 'K', rar: 'base', atk: 5, text: '効果なし' },
   k_ruin: { name: '古い墓地', color: 'K', rar: 'ruin', atk: 2, text: '出るたびに黒のコモンを1枚山札に加える' },
@@ -596,7 +598,7 @@ const FACTION = {
   海淵軍: ['b29', 'b0', 'b20', 'b21', 'b22', 'b23', 'b24', 'b5', 'b9', 'b10', 'b27'],
   雷鳴軍: ['y0', 'y1', 'y2', 'y3', 'y4', 'y5', 'y_cond', 'y8', 'y9', 'y7'],
   蒸機工房: ['y_ruin', 'y6', 'y10', 'y11', 'y12', 'y_gear', 'y13', 'y14', 'y15', 'y_pot'],
-  パペイティア: ['p0', 'p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'p5', 'p9', 'p10', 'p11', 'p14'],
+  パペイティア: ['p0', 'p1', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'p5', 'p9', 'p10', 'p11', 'p14', 'p20', 'p20b'],
   錬金結社アルケミス: ['p_ruin', 'p2', 'p12', 'p7', 'p13', 'p6', 'p8', 'p8b', 'p8c', 'p16', 'p15'],
   星詠みの魔女: ['p3', 'p4', 'p18', 'p19', 'p17'],
   冥府: ['k0', 'k_ruin', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k21', 'k20'],
@@ -779,7 +781,7 @@ function playTurn(st) {
   const empties = () => board.map((b, i) => b ? -1 : i).filter(i => i >= 0);
   const D = i => DEFS[board[i].c.def];
   // 演出用の出来事（起きた順）。t: spawn/trans/hatch/up/color/kill/fail/rebirth/vanish
-  const fx = [], snapC = c => ({ def: c.def, color: c.color, perm: c.perm, press: c.press ? c.press.slice() : undefined, stored: c.stored });
+  const fx = [], snapC = c => ({ def: c.def, color: c.color, perm: c.perm, press: c.press ? c.press.slice() : undefined, stored: c.stored, kills: c.kills });
 
   // A0: 丑の刻参り：自分以外のランダムな2枚を、このターンだけ呪いの札に置き換える（元の札は山札に残る）
   for (let i = 0; i < CELLS; i++) {
@@ -926,6 +928,22 @@ function playTurn(st) {
     if (CONV[c.def]) for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1') {
       const from = snapC(board[j].c); board[j].c.def = CONV[c.def]; board[j].c.color = null; fx.push({ t: 'trans', cell: j, src: i, from, to: snapC(board[j].c) }); board[j].tags.push('浄化'); log.push(`${DEFS[c.def].name}が呪いの札を${DEFS[CONV[c.def]].name}に変えた`);
     }
+    if (c.def === 'p20' && !board[i].token && !st.deck.some(x => x.def === 'p20b')) { // 糸切りのファントッチ：ミゼリコルドを出す（山札に1体まで）
+      const e = empties();
+      if (e.length) {
+        const j = pick(rng, e), nw = inst('p20b'); st.deck.push(nw);
+        board[j] = { c: nw, dead: false, token: false, add: 0, mul: 1, val: 0, tags: ['出現'] };
+        fx.push({ t: 'spawn', keep: true, cell: j, src: i, to: snapC(nw) });
+        log.push('糸切りのファントッチがミゼリコルドを放った');
+      } else {
+        const dl = neighbors(i).filter(j => live(j) && DOLLS.includes(board[j].c.def)).sort((a, b) => (DEFS[board[a].c.def].atk + board[a].c.perm) - (DEFS[board[b].c.def].atk + board[b].c.perm));
+        if (dl.length) {
+          const j = dl[0], tok = board[j].token;
+          transform(j, 'p20b', '糸切りのファントッチ', i); board[j].c.perm = 0; done.add(j);
+          if (tok) { st.deck.push(board[j].c); board[j].token = false; } // 複製から作ったミゼリコルドも山札に入れる
+        } else log.push('糸切りのファントッチ：空きマスも隣の人形もなく不発');
+      }
+    }
     if (c.def === 'p12') for (const j of neighbors(i)) if (live(j) && board[j].c.def === 'x1') { transform(j, 'p1', '錬成釜', i); board[i].used = true; }
     if (c.def === 'p5') for (const j of neighbors(i)) if (live(j) && (UP[board[j].c.def] || CYCLE[board[j].c.def]) && !board[j].token) {
       transform(j, UP[board[j].c.def] || CYCLE[board[j].c.def], '賢者', i); done.add(j);
@@ -935,7 +953,8 @@ function playTurn(st) {
     if (!live(i) || done.has(i)) continue; const c = board[i].c;
     if ((c.def === 'p1' || c.def === 'p1b' || c.def === 'p1c' || CYCLE[c.def]) && !board[i].token) {
       const p = ({ p1: 0.3, p1b: 0.2, p1c: 0.15 })[c.def] ?? 0.3;
-      if (rng() < p + 0.1 * c.fails + evoBonus(i)) transform(i, UP[c.def] || CYCLE[c.def], '変化');
+      const fant = 0.1 * board.filter((o, k) => live(k) && o.c.def === 'p20').length; // 糸切りのファントッチ：人形の変化確率+10%
+      if (rng() < p + 0.1 * c.fails + evoBonus(i) + fant) transform(i, UP[c.def] || CYCLE[c.def], '変化');
       else c.fails++;
     } else if (c.def === 'p8' || c.def === 'p8b' || c.def === 'p8c') {
       const self = { p8: 0.3, p8b: 0.25, p8c: 0.1 }[c.def] + (STONE[c.def] ? evoBonus(i) : 0);
@@ -1093,6 +1112,18 @@ function playTurn(st) {
     if (c.def === 'k18') {
       let n = 0; for (let j = 0; j < CELLS; j++) if (live(j) && board[j].c.def === 'x1' && !angelAt.has(j)) { kill(j, '呪詛返しの鏡', true); n++; }
       if (n) { board[i].add += Math.ceil(st.demon.maxHp * 0.03 * n); board[i].tags.push(`呪詛返し${n}枚`); board[i].used = true; }
+    }
+    if (c.def === 'p20b') { // ミゼリコルド：隣で一番強い魂の人形を仕留める
+      const t = neighbors(i).filter(j => prot(j) && board[j].c.def === 'p1d').sort((a, b) => atkOf(b) - atkOf(a));
+      if (t.length) {
+        const j = t[0], tok = board[j].token;
+        kill(j, 'ミゼリコルド', true);
+        const a = DEFS.p20b.atk; c.perm = Math.round((a + c.perm + lastAtk) * 1.3) - a; c.kills = (c.kills || 0) + 1;
+        board[i].tags.push(`仕留めた${c.kills}体目`, '永続×1.3');
+        fx.push({ t: 'up', cell: i, src: i });
+        if (!tok) { st.deck.push(inst('p1')); log.push('仕留められた魂の人形は泥人形として山札に戻った'); }
+        log.push(`ミゼリコルドが魂の人形を仕留めた（${c.kills}体目・攻撃力${a + c.perm}）`);
+      }
     }
     if (c.def === 'p1f') { // 獣の人形：隣の泥・鉄・金の人形だけを食べる
       const t = neighbors(i).filter(j => prot(j) && ['p1', 'p1b', 'p1c'].includes(board[j].c.def)).sort((a, b) => atkOf(a) - atkOf(b));
@@ -1314,6 +1345,10 @@ function playTurn(st) {
       if (!b.stack || !b.stack.length) continue;
     }
     if (c.def === 'k2') { removeFromDeck(c); st.grave.push(c); st.destroyed++; st.deck.push(inst('k0'), inst('k0')); b.tags.push('自壊'); fx.push({ t: 'kill', post: true, cell: i, src: i }); log.push('腐肉の塊が自壊して骸骨2枚になった'); }
+    if (c.def === 'p20b' && (c.kills || 0) >= 5) { // ミゼリコルド：5体仕留めたら、攻撃のあと自壊する
+      removeFromDeck(c); st.grave.push(c); st.destroyed++; b.tags.push('自壊'); fx.push({ t: 'kill', post: true, cell: i, src: i });
+      log.push('ミゼリコルドは5体を仕留め、役目を終えて自壊した'); continue;
+    }
     if (c.def === 'p11') { st.deck.push(inst('p1')); log.push('土くれ職人が泥人形を作った'); }
     if (c.def === 'k14') { st.deck.push(inst('x1'), inst('x1')); log.push('呪符：山札に呪いの札を2枚加えた'); b.used = true; }
     if (c.def === 'p18') { st.freeReroll = (st.freeReroll || 0) + 1; log.push(DEFS.p18.name + '：次のカード選択の再抽選+1'); }
@@ -1469,11 +1504,11 @@ function tileHTML(c, b, extra, delay) {
   const badge = dual ? `<span class="g dual" style="--c2:var(--Y);--ic:#fff">${iconSvg(col)}</span>` : `<span class="g" style="--ic:${ic}">${iconSvg(col)}</span>`;
   const P = PRED[c.def];
   const pips = (n, on) => `<span class="skb"><span class="pp">${Array.from({ length: n }, (_, k) => `<b class="${k < on ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`;
-  const sk = c.press ? pips(5, Math.min(5, c.press.length)) : (c.def === 'k15' || c.def === 'k_kit') && c.stored ? pips(5, Math.min(5, c.stored)) : b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
+  const sk = c.press ? pips(5, Math.min(5, c.press.length)) : (c.def === 'k15' || c.def === 'k_kit') && c.stored ? pips(5, Math.min(5, c.stored)) : c.def === 'p20b' ? pips(5, Math.min(5, c.kills || 0)) : b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
   return `<div class="${cls.join(' ')}" aria-label="${esc(d.name)}" style="--c:var(--${col});--t:${t}${delay != null ? ';--d:' + delay + 'ms' : ''}">${face}<i class="fr"></i>${badge}${val}${sk}${STARS[d.rar] ? `<span class="st ${d.rar}">${STARS[d.rar]}</span>` : ''}</div>`;
 }
 const STARS = { c: '★', r: '★★', ex: '★★★', nm: '将' };
-const ART = new Set(["b0", "b10", "b2", "b20", "b21", "b22", "b23", "b24", "b25", "b26", "b27", "b28", "b29", "b3", "b4", "b5", "b6", "b9", "b_pl", "b_ruin", "b_tok", "bg", "demon_0", "demon_1", "demon_2", "demon_3", "demon_4", "demon_5", "demon_6", "demon_7", "demon_8", "demon_9", "k0", "k1", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17", "k18", "k19", "k2", "k20", "k21", "k22", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k_baph", "k_goat", "k_kit", "k_ruin", "n1", "n2", "n3", "p0", "p1", "p10", "p11", "p12", "p13", "p14", "p15", "p16", "p17", "p18", "p19", "p1b", "p1c", "p1d", "p1e", "p1f", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p8b", "p8c", "p9", "p_ruin", "r0", "r1", "r10", "r11", "r12", "r13", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r_ruin", "relic_bell", "relic_chart", "relic_coil", "relic_compass", "relic_cross", "relic_curse", "relic_emB", "relic_emK", "relic_emP", "relic_emR", "relic_emW", "relic_emY", "relic_eye", "relic_fang", "relic_glass", "relic_key", "relic_map", "relic_pot", "relic_scale", "title", "w0", "w1", "w10", "w11", "w12", "w13", "w14", "w15", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w_ruin", "x1", "y0", "y1", "y10", "y11", "y12", "y13", "y14", "y15", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y_cond", "y_gear", "y_pot", "y_ruin"]);
+const ART = new Set(["b0", "b10", "b2", "b20", "b21", "b22", "b23", "b24", "b25", "b26", "b27", "b28", "b29", "b3", "b4", "b5", "b6", "b9", "b_pl", "b_ruin", "b_tok", "bg", "demon_0", "demon_1", "demon_2", "demon_3", "demon_4", "demon_5", "demon_6", "demon_7", "demon_8", "demon_9", "k0", "k1", "k10", "k11", "k12", "k13", "k14", "k15", "k16", "k17", "k18", "k19", "k2", "k20", "k21", "k22", "k3", "k4", "k5", "k6", "k7", "k8", "k9", "k_baph", "k_goat", "k_kit", "k_ruin", "n1", "n2", "n3", "p0", "p1", "p10", "p11", "p12", "p13", "p14", "p15", "p16", "p17", "p18", "p19", "p1b", "p1c", "p1d", "p1e", "p1f", "p2", "p20", "p20b", "p3", "p4", "p5", "p6", "p7", "p8", "p8b", "p8c", "p9", "p_ruin", "r0", "r1", "r10", "r11", "r12", "r13", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r_ruin", "relic_bell", "relic_chart", "relic_coil", "relic_compass", "relic_cross", "relic_curse", "relic_emB", "relic_emK", "relic_emP", "relic_emR", "relic_emW", "relic_emY", "relic_eye", "relic_fang", "relic_glass", "relic_key", "relic_map", "relic_pot", "relic_scale", "title", "w0", "w1", "w10", "w11", "w12", "w13", "w14", "w15", "w2", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "w_ruin", "x1", "y0", "y1", "y10", "y11", "y12", "y13", "y14", "y15", "y2", "y3", "y4", "y5", "y6", "y7", "y8", "y9", "y_cond", "y_gear", "y_pot", "y_ruin"]);
 const artTag = (id, cls) => ART.has(id) ? `<img class="${cls}" src="img/${id}.png" alt="">` : '';
 const relicArt = (id, cls) => artTag('relic_' + id, cls); // レリックのアイコン（img/relic_<id>.png）
 const COLOR_G = col => ({ R: '火', B: '水', Y: '雷', P: '魔', K: '死', W: '聖', N: '探', X: '呪' }[col]);
@@ -1511,7 +1546,7 @@ function renderTop() {
 const slotAttr = i => `<div tabindex="0" data-i="${i}" data-slot="${i}" class`;
 // 演出前の見た目：変化・出現の前の状態に戻す
 function startViews(res) {
-  const view = res.board.map(b => b ? { def: b.c.def, color: b.c.color, perm: b.c.perm, stored: b.c.stored } : null);
+  const view = res.board.map(b => b ? { def: b.c.def, color: b.c.color, perm: b.c.perm, stored: b.c.stored, kills: b.c.kills } : null);
   const all = res.fx || [];
   for (let k = all.length - 1; k >= 0; k--) { const e = all[k]; if (e.t === 'spawn') view[e.cell] = null; else if (e.from) view[e.cell] = e.from; }
   return view;
@@ -1587,7 +1622,7 @@ function eventActions(e, res, at, dur) {
   if (e.t === 'kill' || e.t === 'chip') acts.push({ at, fn: q => { if (!q) se('destroy'); } });
   else if (['trans', 'hatch', 'up', 'color', 'rebirth'].includes(e.t)) acts.push({ at, fn: q => { if (!q) se('transform'); } });
   const srcGlow = q => { if (!q && e.src != null && e.src >= 0 && e.src !== e.cell) glow(e.src, dur); };
-  if (e.t === 'spawn') start(q => { srcGlow(q); const n = setFace(e.cell, e.to, true); if (!q) { n.style.setProperty('--fd', dur + 'ms'); n.classList.add('pop'); flash(n, e.rev ? FL.spawnRev : FL.spawn, dur); } });
+  if (e.t === 'spawn') start(q => { srcGlow(q); const n = setFace(e.cell, e.to, !e.keep); if (!q) { n.style.setProperty('--fd', dur + 'ms'); n.classList.add('pop'); flash(n, e.rev ? FL.spawnRev : FL.spawn, dur); } });
   else if (e.t === 'trans' || e.t === 'hatch') { start(q => { srcGlow(q); if (!q) flash(slot(e.cell), FL[e.t], dur); }); mid(() => setFace(e.cell, e.to, b.token)); }
   else if (e.t === 'color') { start(q => srcGlow(q)); mid(q => { const n = setFace(e.cell, e.to, b.token); if (!q) n.querySelector('.g').classList.add('pulse'); }); }
   else if (e.t === 'up') start(q => { if (!q) flash(slot(e.cell), FL.up, dur); });
@@ -1701,6 +1736,7 @@ function playAnim(res, prevHp, done) {
     res.board.forEach((b, i) => { const el = slot(i); if (!b || !el || !el.dataset.i) return; const n = b.stack ? b.stack.length : 1;
       if (b.pot) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.press.length) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); if (b.released) el.classList.add('gone'); return; }
       if ((b.c.def === 'k15' || b.c.def === 'k_kit') && b.c.stored && !b.dead) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.stored) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); return; } // 藁人形：溜めた呪いの目盛り
+      if (b.c.def === 'p20b' && !b.dead) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.kills || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); return; } // ミゼリコルド：仕留めた数の目盛り
       el.querySelector('.skb')?.remove(); el.classList.toggle('stacked', n > 1);
       if (n > 1) el.insertAdjacentHTML('beforeend', stackBand(b.stack)); });
     anim = null; $('go').disabled = false; done();
@@ -1808,7 +1844,7 @@ function showBaph() {
   openSheet(`<h2>バフォメットが生まれた</h2><p class="sub">十字架の数が${st.sin}に達しました</p><p>破壊されたヤギが、バフォメットとして山札に戻りました。これ以降に破壊されたヤギもバフォメットになります。攻撃力は2の（十字架の数）乗（最大で2の24乗）で、盤面に出たら攻撃して消えます。</p><div class="row"><button class="chip" data-act="close">閉じる</button></div>`);
 }
 // ゲームオーバー：1枚のスクショで結果がわかるまとめ
-const BUILD = '2026-12-06 01:22';
+const BUILD = '2026-12-12 19:14';
 const RUNS_KEY = 'caprame-gridgrimoire-runs';
 function recordRun() { // 到達した悪魔の番号を記録（最高と直近10回）
   let r = { best: 0, last: [] };

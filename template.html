@@ -491,7 +491,7 @@ function tileHTML(c, b, extra, delay) {
   const badge = dual ? `<span class="g dual" style="--c2:var(--Y);--ic:#fff">${iconSvg(col)}</span>` : `<span class="g" style="--ic:${ic}">${iconSvg(col)}</span>`;
   const P = PRED[c.def];
   const pips = (n, on) => `<span class="skb"><span class="pp">${Array.from({ length: n }, (_, k) => `<b class="${k < on ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`;
-  const sk = c.press ? pips(5, Math.min(5, c.press.length)) : (c.def === 'k15' || c.def === 'k_kit') && c.stored ? pips(5, Math.min(5, c.stored)) : b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
+  const sk = c.press ? pips(5, Math.min(5, c.press.length)) : (c.def === 'k15' || c.def === 'k_kit') && c.stored ? pips(5, Math.min(5, c.stored)) : c.def === 'p20b' ? pips(5, Math.min(5, c.kills || 0)) : b && b.stack && b.stack.length > 1 ? stackBand(b.stack) : P && P.need ? `<span class="skb"><span class="pp">${Array.from({ length: P.need }, (_, k) => `<b class="${k < (c.eat || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>` : '';
   return `<div class="${cls.join(' ')}" aria-label="${esc(d.name)}" style="--c:var(--${col});--t:${t}${delay != null ? ';--d:' + delay + 'ms' : ''}">${face}<i class="fr"></i>${badge}${val}${sk}${STARS[d.rar] ? `<span class="st ${d.rar}">${STARS[d.rar]}</span>` : ''}</div>`;
 }
 const STARS = { c: '★', r: '★★', ex: '★★★', nm: '将' };
@@ -533,7 +533,7 @@ function renderTop() {
 const slotAttr = i => `<div tabindex="0" data-i="${i}" data-slot="${i}" class`;
 // 演出前の見た目：変化・出現の前の状態に戻す
 function startViews(res) {
-  const view = res.board.map(b => b ? { def: b.c.def, color: b.c.color, perm: b.c.perm, stored: b.c.stored } : null);
+  const view = res.board.map(b => b ? { def: b.c.def, color: b.c.color, perm: b.c.perm, stored: b.c.stored, kills: b.c.kills } : null);
   const all = res.fx || [];
   for (let k = all.length - 1; k >= 0; k--) { const e = all[k]; if (e.t === 'spawn') view[e.cell] = null; else if (e.from) view[e.cell] = e.from; }
   return view;
@@ -609,7 +609,7 @@ function eventActions(e, res, at, dur) {
   if (e.t === 'kill' || e.t === 'chip') acts.push({ at, fn: q => { if (!q) se('destroy'); } });
   else if (['trans', 'hatch', 'up', 'color', 'rebirth'].includes(e.t)) acts.push({ at, fn: q => { if (!q) se('transform'); } });
   const srcGlow = q => { if (!q && e.src != null && e.src >= 0 && e.src !== e.cell) glow(e.src, dur); };
-  if (e.t === 'spawn') start(q => { srcGlow(q); const n = setFace(e.cell, e.to, true); if (!q) { n.style.setProperty('--fd', dur + 'ms'); n.classList.add('pop'); flash(n, e.rev ? FL.spawnRev : FL.spawn, dur); } });
+  if (e.t === 'spawn') start(q => { srcGlow(q); const n = setFace(e.cell, e.to, !e.keep); if (!q) { n.style.setProperty('--fd', dur + 'ms'); n.classList.add('pop'); flash(n, e.rev ? FL.spawnRev : FL.spawn, dur); } });
   else if (e.t === 'trans' || e.t === 'hatch') { start(q => { srcGlow(q); if (!q) flash(slot(e.cell), FL[e.t], dur); }); mid(() => setFace(e.cell, e.to, b.token)); }
   else if (e.t === 'color') { start(q => srcGlow(q)); mid(q => { const n = setFace(e.cell, e.to, b.token); if (!q) n.querySelector('.g').classList.add('pulse'); }); }
   else if (e.t === 'up') start(q => { if (!q) flash(slot(e.cell), FL.up, dur); });
@@ -723,6 +723,7 @@ function playAnim(res, prevHp, done) {
     res.board.forEach((b, i) => { const el = slot(i); if (!b || !el || !el.dataset.i) return; const n = b.stack ? b.stack.length : 1;
       if (b.pot) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.press.length) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); if (b.released) el.classList.add('gone'); return; }
       if ((b.c.def === 'k15' || b.c.def === 'k_kit') && b.c.stored && !b.dead) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.stored) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); return; } // 藁人形：溜めた呪いの目盛り
+      if (b.c.def === 'p20b' && !b.dead) { el.querySelectorAll('.skb').forEach(x => x.remove()); el.insertAdjacentHTML('beforeend', `<span class="skb"><span class="pp">${Array.from({ length: 5 }, (_, k) => `<b class="${k < Math.min(5, b.c.kills || 0) ? 'on' : ''}"></b>`).join('')}</span><span></span></span>`); return; } // ミゼリコルド：仕留めた数の目盛り
       el.querySelector('.skb')?.remove(); el.classList.toggle('stacked', n > 1);
       if (n > 1) el.insertAdjacentHTML('beforeend', stackBand(b.stack)); });
     anim = null; $('go').disabled = false; done();
